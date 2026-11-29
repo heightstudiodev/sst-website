@@ -19,8 +19,10 @@ export class PrismaService
     super({ adapter });
   }
 
+  // With a driver adapter, $connect() opens no connection: the pg pool connects
+  // lazily. Run a real query so the app refuses to start without a database.
   async onModuleInit() {
-    await this.$connect();
+    await this.$queryRaw`SELECT 1`;
   }
 
   async onModuleDestroy() {
