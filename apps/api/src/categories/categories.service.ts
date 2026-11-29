@@ -15,17 +15,21 @@ export class CategoriesService {
   // Méthode appelée par le contrôleur pour GET /categories
   findAll() {
     // Renvoie directement la Promise
-    return this.prisma.category.findMany({   // plusieurs lignes de la table categories
-      orderBy: { name: 'asc' },              // triées par nom, de A à Z
-      select: {                              // seulement ces champs (rien d'autre ne sort)
+    return this.prisma.category.findMany({
+      // plusieurs lignes de la table categories
+      orderBy: { name: 'asc' }, // triées par nom, de A à Z
+      select: {
+        // seulement ces champs (rien d'autre ne sort)
         id: true,
         name: true,
         slug: true,
         description: true,
-        products: {                          // inclut les produits de chaque catégorie (JOIN)
-          where: { isVisible: true },        // uniquement les produits publiés
-          orderBy: { name: 'asc' },          // produits triés par nom
-          select: {                          // champs du produit à renvoyer
+        products: {
+          // inclut les produits de chaque catégorie (JOIN)
+          where: { isVisible: true }, // uniquement les produits publiés
+          orderBy: { name: 'asc' }, // produits triés par nom
+          select: {
+            // champs du produit à renvoyer
             id: true,
             name: true,
             slug: true,
