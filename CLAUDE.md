@@ -8,9 +8,15 @@ Showcase website for SST (Steel Service Trading). npm workspaces monorepo with t
 
 - `apps/web` — Next.js 16 (App Router, React 19, Tailwind CSS 4 via `@tailwindcss/turbopack`), port 3000.
 - `apps/api` — NestJS 12 API, port 3001 (`PORT` env var; `src/main.ts` defaults to 3001 so it doesn't clash with Next — `apps/api/AGENTS.md` says 3000, which is outdated).
-- `docker-compose.yml` — PostgreSQL 17 (`sst-db`, port 5432). Credentials come from `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` in a root `.env` (gitignored; `.env.example` is allowed). The API is not wired to the database yet.
+- `docker-compose.yml` — PostgreSQL 17 (`sst-db`, host port 5433 → container 5432; 5432 is taken by a native Windows PostgreSQL 14 service). Credentials come from `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` in a root `.env` (gitignored; `.env.example` is allowed). The API is not wired to the database yet.
 
 The two apps don't share code; there is no shared package.
+
+## Contexte métier
+
+Site vitrine de SST (Steel Service Trading) : catalogue de produits
+par catégorie et demandes de devis, avec un espace admin plus tard.
+Détails : @docs/cahier-des-charges.md
 
 ## Commands
 
