@@ -8,7 +8,7 @@ Showcase website for SST (Steel Service Trading). npm workspaces monorepo with t
 
 - `apps/web` — Next.js 16 (App Router, React 19, Tailwind CSS 4 via `@tailwindcss/turbopack`), port 3000.
 - `apps/api` — NestJS 12 API, port 3001 (`PORT` env var; `src/main.ts` defaults to 3001 so it doesn't clash with Next — `apps/api/AGENTS.md` says 3000, which is outdated).
-- `docker-compose.yml` — PostgreSQL 17 (`sst-db`, host port 5433 → container 5432; 5432 is taken by a native Windows PostgreSQL 14 service). Credentials come from `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` in a root `.env` (gitignored; `.env.example` is allowed). The API is not wired to the database yet.
+- `docker-compose.yml` — PostgreSQL 17 (`sst-db`, host port 5433 → container 5432; 5432 is taken by a native Windows PostgreSQL 14 service). Credentials come from `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` in a root `.env` (gitignored; `.env.example` is allowed). The API connects through Prisma 7 (`apps/api/prisma/schema.prisma`, `PrismaService` in `apps/api/src/prisma/`) and reads `DATABASE_URL` from `apps/api/.env` (see `apps/api/.env.example`).
 
 The two apps don't share code; there is no shared package.
 
