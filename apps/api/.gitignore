@@ -1,0 +1,8 @@
+node_modules
+# Keep environment variables out of version control
+.env
+
+/src/generated/prisma
+
+# Agent skills copy for the Windsurf editor, not used in this project
+/.windsurf/
