@@ -24,7 +24,7 @@ From the repo root:
 
 ```bash
 npm install                      # installs all workspaces
-npm run dev                      # web + api together (concurrently)
+npm run dev                      # web + api together (concurrently); opens both in the browser once they answer (BROWSER=none to skip, see scripts/open-browser.mjs)
 docker compose up -d             # start Postgres
 npm run <script> -w apps/web     # run a script in one workspace
 npm run <script> -w apps/api
