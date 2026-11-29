@@ -3,3 +3,6 @@ node_modules
 .env
 
 /src/generated/prisma
+
+# Agent skills copy for the Windsurf editor, not used in this project
+/.windsurf/
