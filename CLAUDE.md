@@ -41,7 +41,6 @@ Both apps ship agent instructions that must be followed — read them before wri
 
 - `apps/web/AGENTS.md`: Next.js 16 has breaking changes; consult `apps/web/node_modules/next/dist/docs/` first. `next.config.ts` enables `cacheComponents` and `partialPrefetching`. `next dev` re-adds the agent-rules block to `AGENTS.md` — commit it rather than removing it.
 - `apps/api/AGENTS.md` (loaded via `apps/api/CLAUDE.md`): the API is **ESM-only** — relative imports end in `.js`, no `__dirname` (use `import.meta.dirname`), mocks use `vi.fn()`. Prefer first-party `@nestjs/*` packages (config, typeorm/drizzle, throttler, etc.) before adding third-party libraries. NestJS skills live in `apps/api/.claude/skills/`.
-- The API uses `@nestjs/observe` (`ObserveModule` in `src/app.module.ts`); it sends no telemetry until `OBSERVE_APP_KEY` / `OBSERVE_APP_SECRET` are set in `apps/api/.env`.
 
 ## Conventions
 
