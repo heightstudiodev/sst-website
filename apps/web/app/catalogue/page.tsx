@@ -1,4 +1,5 @@
 import { connection } from 'next/server';
+import Link from 'next/link';
 
 // Types : la forme des données renvoyées par l'API.
 // ⚠️ À garder synchronisés à la main avec le `select` de
@@ -82,12 +83,14 @@ export default async function CataloguePage() {
           ) : (
             <ul className="mt-4 grid gap-4 sm:grid-cols-2"> {/* 1 colonne sur mobile, 2 dès ~640px */}
               {category.products.map((product) => (
-                <li key={product.id} className="rounded-lg border p-4">
+              <li key={product.id} className="rounded-lg border p-4 hover:border-green-700">
+                <Link href={`/produits/${product.slug}`} className="block">
                   <h3 className="font-semibold">{product.name}</h3>
                   {product.description && (
                     <p className="text-sm text-gray-600">{product.description}</p>
                   )}
-                </li>
+                </Link>
+              </li>
               ))}
             </ul>
           )}
