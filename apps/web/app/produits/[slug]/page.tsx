@@ -1,0 +1,50 @@
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
+
+// La forme des données renvoyées par GET /products/:slug
+type Product = {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  imageUrl: string | null;
+  category: { name: string; slug: string };
+};
+
+// Appelle l'API ; renvoie null si le produit n'existe pas
+async function getProduct(slug: string): Promise<Product | null> {
+  const apiUrl = process.env.API_URL;
+  if (!apiUrl) {
+    throw new Error('API_URL manquante dans apps/web/.env.local');
+  }
+  const res = await fetch(`${apiUrl}/products/${slug}`, { cache: 'no-store' });
+  if (res.status === 404) return null;           // produit introuvable → on gère plus bas
+  if (!res.ok) throw new Error('Impossible de charger le produit'); // autre erreur → error.tsx
+  return res.json();
+}
+
+// params : Next.js y met la partie variable de l'URL.
+// Depuis Next 15, c'est une Promise : il faut l'attendre.
+export default async function ProductPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;                 // = useParams() de React Router
+  const product = await getProduct(slug);
+
+  if (!product) notFound();                      // affiche la page 404 de Next.js
+
+  return (
+    <main className="mx-auto max-w-3xl p-6">
+      <p className="text-sm text-gray-500">{product.category.name}</p>
+      <h1 className="text-3xl font-bold text-green-700">{product.name}</h1>
+      {product.description && (
+        <p className="mt-4 text-gray-700">{product.description}</p>
+      )}
+        <Link href="/catalogue" className="text-sm text-blue-800 hover:underline">
+            ← Retour au catalogue
+        </Link>
+    </main>
+  );
+}
