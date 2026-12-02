@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { describe, expect, it, vi } from 'vitest';
 import { QuoteRequestsController } from './quote-requests.controller.js';
 import { QuoteRequestsService } from './quote-requests.service.js';
@@ -13,7 +14,11 @@ describe('QuoteRequestsController', () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [QuoteRequestsController],
       providers: [{ provide: QuoteRequestsService, useValue: service }],
-    }).compile();
+    })
+      // Le rate limiting est testé en e2e : ici, on ne teste que le contrôleur
+      .overrideGuard(ThrottlerGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
     const controller = moduleRef.get(QuoteRequestsController);
 
     const dto: CreateQuoteRequestDto = {

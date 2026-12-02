@@ -8,6 +8,7 @@ import { Prisma } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { MailService } from './../src/mail/mail.service.js';
 import { setupApp } from './../src/setup-app.js';
+import { ThrottlerGuard } from '@nestjs/throttler';
 
 // On envoie de vraies requêtes HTTP à toute l'app (ValidationPipe, contrôleur,
 // service, exceptions). Seule la base est remplacée par un faux Prisma :
@@ -43,6 +44,9 @@ describe('POST /quote-requests (e2e)', () => {
       // Faux service d'email : aucun envoi réel, et pas besoin de clé Resend
       .overrideProvider(MailService)
       .useValue(mail)
+      // Ces tests envoient plus de 5 demandes : le rate limiting est testé à part
+      .overrideGuard(ThrottlerGuard)
+      .useValue({ canActivate: () => true })
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -124,6 +128,14 @@ describe('POST /quote-requests (e2e)', () => {
     expect(prisma.quoteRequest.create).not.toHaveBeenCalled();
   });
 
+  it('201 : honeypot rempli, réponse normale mais rien en base ni email', async () => {
+    const res = await post({ ...valid, website: 'https://spam.example' }).expect(201);
+
+    expect(res.body).toMatchObject({ status: 'NEW' });
+    expect(prisma.quoteRequest.create).not.toHaveBeenCalled();
+    expect(mail.send).not.toHaveBeenCalled();
+  });
+
   it('400 : corps vide', async () => {
     await post({}).expect(400);
     expect(prisma.quoteRequest.create).not.toHaveBeenCalled();
@@ -191,6 +203,9 @@ describe('POST /quote-requests — emails (e2e)', () => {
       .useValue(prisma)
       .overrideProvider(MailService)
       .useValue(mail)
+      // Ces tests envoient plus de 5 demandes : le rate limiting est testé à part
+      .overrideGuard(ThrottlerGuard)
+      .useValue({ canActivate: () => true })
       .compile();
     app = moduleRef.createNestApplication({ logger: false }); // l'échec logué ne pollue pas la sortie
     setupApp(app);

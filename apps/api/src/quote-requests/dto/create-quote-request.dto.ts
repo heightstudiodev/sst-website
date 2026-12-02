@@ -68,4 +68,12 @@ export class CreateQuoteRequestDto {
   @Min(1)
   @Max(MAX_INT32)          // au-delà, la colonne Int de PostgreSQL déborde
   productId?: number;      // le produit concerné, s'il y en a un
+
+  // Honeypot (anti-spam) : champ invisible pour un humain, que seuls les robots
+  // remplissent. Déclaré ici pour que la whitelist l'accepte ; jamais enregistré.
+  @Transform(trimOrUndefined)
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  website?: string;
 }

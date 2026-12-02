@@ -51,4 +51,4 @@ Both apps ship agent instructions that must be followed — read them before wri
 - Je suis en apprentissage : explique chaque choix et propose avant de coder.
 - Ne modifie que les fichiers nécessaires.
 - Jamais de secret dans le code : tout va dans `.env`.
-- Workflow Git : une branche par tâche, commits au format `feat:`, `fix:`, `chore:`, `test:`.
+- Workflow Git : une branche par tâche, commits au format `feat:`, `fix:`, `chore:`, `test:`, `docs:`.
