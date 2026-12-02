@@ -42,6 +42,14 @@ export default async function ProductPage({
       {product.description && (
         <p className="mt-4 text-gray-700">{product.description}</p>
       )}
+      {/* Link plutôt que <a> : navigation côté client et préchargement de Next */}
+      <Link
+        href={`/devis?productId=${product.id}`}
+        className="mt-6 mb-6 inline-block rounded bg-green-700 px-5 py-2 font-semibold text-white hover:bg-green-800"
+      >
+        Demander un devis
+      </Link>
+      <br />
         <Link href="/catalogue" className="text-sm text-blue-800 hover:underline">
             ← Retour au catalogue
         </Link>
