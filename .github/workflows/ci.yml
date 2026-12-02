@@ -1,0 +1,58 @@
+# Intégration continue : vérifie chaque pull request avant le merge dans main.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]     # revérifie main après chaque merge
+
+# Un nouveau push sur la même branche annule la vérification en cours,
+# devenue inutile.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Le workflow lit seulement le code : aucun droit d'écriture sur le dépôt.
+permissions:
+  contents: read
+
+jobs:
+  # Les deux jobs tournent en parallèle, chacun sur sa propre machine.
+  api:
+    name: API (NestJS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24   # même version qu'en local
+          cache: npm         # garde les paquets téléchargés d'un run à l'autre
+
+      # npm ci : installe exactement le package-lock.json (plus strict que npm install).
+      # Le postinstall de l'API lance `prisma generate`, qui crée le client Prisma.
+      - run: npm ci
+
+      - run: npm run lint -w apps/api
+      - run: npm test -w apps/api
+      # Pas besoin de PostgreSQL : les tests e2e remplacent Prisma par un faux.
+      - run: npm run test:e2e -w apps/api
+      - run: npm run build -w apps/api
+
+  web:
+    name: Web (Next.js)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint -w apps/web
+      # Le build ne contacte pas l'API : API_URL n'est pas nécessaire ici.
+      - run: npm run build -w apps/web
