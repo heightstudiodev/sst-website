@@ -6,6 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { AppModule } from './../src/app.module.js';
 import { Prisma } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { MailService } from './../src/mail/mail.service.js';
 import { setupApp } from './../src/setup-app.js';
 
 // On envoie de vraies requêtes HTTP à toute l'app (ValidationPipe, contrôleur,
@@ -13,6 +14,8 @@ import { setupApp } from './../src/setup-app.js';
 // le test tourne sans PostgreSQL et ne crée rien dans la base de dev.
 describe('POST /quote-requests (e2e)', () => {
   let app: INestApplication<App>;
+
+  const mail = { send: vi.fn(), sstAddress: 'sst@example.com' };
 
   const prisma = {
     product: { findFirst: vi.fn() },
@@ -37,6 +40,9 @@ describe('POST /quote-requests (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue(prisma)
+      // Faux service d'email : aucun envoi réel, et pas besoin de clé Resend
+      .overrideProvider(MailService)
+      .useValue(mail)
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -51,6 +57,7 @@ describe('POST /quote-requests (e2e)', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     prisma.quoteRequest.create.mockResolvedValue(created);
+    mail.send.mockResolvedValue(undefined);
   });
 
   const post = (body: object) =>
@@ -159,5 +166,61 @@ describe('POST /quote-requests (e2e)', () => {
 
     await post({ ...valid, productId: 11 }).expect(201);
     expect(prisma.quoteRequest.create).toHaveBeenCalledTimes(2);
+  });
+});
+
+// SST-21 : emails envoyés après l'enregistrement
+describe('POST /quote-requests — emails (e2e)', () => {
+  let app: INestApplication<App>;
+  const mail = { send: vi.fn(), sstAddress: 'sst@example.com' };
+  const prisma = {
+    product: { findFirst: vi.fn() },
+    quoteRequest: { create: vi.fn() },
+  };
+  const valid = {
+    name: 'Jean Dupont',
+    phone: '06 12 34 56 78',
+    email: 'jean@example.com',
+    message: 'Bonjour',
+    gdprConsent: true,
+  };
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(PrismaService)
+      .useValue(prisma)
+      .overrideProvider(MailService)
+      .useValue(mail)
+      .compile();
+    app = moduleRef.createNestApplication({ logger: false }); // l'échec logué ne pollue pas la sortie
+    setupApp(app);
+    await app.init();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    prisma.quoteRequest.create.mockResolvedValue({ id: 7, status: 'NEW', createdAt: new Date() });
+  });
+
+  it('201 : envoie les 2 emails (SST puis client)', async () => {
+    mail.send.mockResolvedValue(undefined);
+
+    await request(app.getHttpServer()).post('/quote-requests').send(valid).expect(201);
+
+    expect(mail.send).toHaveBeenCalledTimes(2);
+    expect(mail.send.mock.calls.map(([m]) => m.to)).toEqual(['sst@example.com', 'jean@example.com']);
+  });
+
+  it("201 : la demande est enregistrée même si l'envoi d'email échoue", async () => {
+    mail.send.mockRejectedValue(new Error('Resend indisponible'));
+
+    const res = await request(app.getHttpServer()).post('/quote-requests').send(valid).expect(201);
+
+    expect(res.body).toMatchObject({ id: 7, status: 'NEW' });
+    expect(prisma.quoteRequest.create).toHaveBeenCalledTimes(1);
   });
 });

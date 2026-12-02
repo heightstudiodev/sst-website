@@ -5,6 +5,7 @@ import { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { MailService } from './../src/mail/mail.service.js';
 import { setupApp } from './../src/setup-app.js';
 
 // Vraies requêtes HTTP sur toute l'app ; seule la base est remplacée par un faux.
@@ -16,6 +17,9 @@ describe('GET /products/by-id/:id (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue(prisma)
+      // Pas de configuration Resend en test (ni en CI) : faux service d'email
+      .overrideProvider(MailService)
+      .useValue({})
       .compile();
 
     app = moduleRef.createNestApplication();
