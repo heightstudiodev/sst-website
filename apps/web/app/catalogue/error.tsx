@@ -17,13 +17,13 @@ export default function CatalogueError({
 
   return (
     <main className="mx-auto max-w-4xl p-6">
-      <h1 className="text-3xl font-bold text-green-700">Catalogue</h1>
-      <p className="mt-8 text-gray-600">
+      <h1 className="font-heading text-3xl font-bold text-navy">Catalogue</h1>
+      <p className="mt-8 text-muted">
         Le catalogue est momentanément indisponible. Merci de réessayer dans quelques instants.
       </p>
       <button
         onClick={() => retry()}
-        className="mt-4 rounded-lg bg-blue-800 px-4 py-2 text-white hover:bg-blue-900"
+        className="mt-4 rounded-lg bg-navy px-4 py-2 font-semibold text-white hover:bg-navy-700"
       >
         Réessayer
       </button>
