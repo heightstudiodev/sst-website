@@ -19,6 +19,14 @@ function field(formData: FormData, name: string): string | undefined {
   return trimmed === '' ? undefined : trimmed;
 }
 
+// Le champ caché productId peut être modifié par le visiteur. On n'envoie
+// qu'un vrai entier positif : Number('abc') donne NaN, que JSON.stringify
+// transformerait en null.
+function toProductId(raw: string): number | undefined {
+  const id = Number(raw);
+  return raw !== '' && Number.isInteger(id) && id > 0 ? id : undefined;
+}
+
 // Signature imposée par useActionState : (état précédent, données du formulaire).
 export async function createQuoteRequest(
   _prevState: QuoteFormState,
@@ -44,7 +52,7 @@ export async function createQuoteRequest(
     message: values.message,
     // Une case cochée envoie "on" ; décochée, elle n'est pas envoyée du tout.
     gdprConsent: values.gdprConsent === 'on',
-    productId: values.productId ? Number(values.productId) : undefined,
+    productId: toProductId(values.productId),
   };
 
   const apiUrl = process.env.API_URL;
