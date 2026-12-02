@@ -2,6 +2,7 @@
 // Composant client : il a besoin de useActionState (un hook) pour afficher
 // le résultat de l'envoi et l'état « en cours ».
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { createQuoteRequest, type QuoteFormState } from './actions';
 
@@ -19,10 +20,22 @@ export function QuoteForm({ productId }: { productId?: number }) {
     'mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-800 focus:outline-none';
 
   return (
-    <form action={action} className="mt-6 flex flex-col gap-4">
+    <form action={action} className="relative mt-6 flex flex-col gap-4">
       {productId !== undefined && (
         <input type="hidden" name="productId" value={productId} />
       )}
+
+      {/* Honeypot anti-spam : invisible pour un humain, seuls les robots le
+          remplissent. Décalé hors de l'écran plutôt que display:none, que
+          certains robots savent repérer. aria-hidden : ignoré par les lecteurs
+          d'écran ; tabIndex -1 : sauté par la touche Tab ; autoComplete off :
+          jamais rempli par le navigateur. */}
+      <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+        <label>
+          Site web (ne pas remplir)
+          <input name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+        </label>
+      </div>
 
       <label className="block">
         <span className="font-medium">Nom *</span>
@@ -61,7 +74,13 @@ export function QuoteForm({ productId }: { productId?: number }) {
           defaultChecked={v.gdprConsent === 'on'} className="mt-1" />
         <span>
           J&apos;accepte que SST utilise ces informations pour traiter ma demande
-          de devis et me recontacter. *
+          de devis et me recontacter (voir la{' '}
+          {/* Nouvel onglet : le visiteur ne perd pas ce qu'il a déjà saisi */}
+          <Link href="/confidentialite" target="_blank" rel="noopener noreferrer"
+            className="text-blue-800 underline hover:no-underline">
+            Politique de confidentialité
+          </Link>
+          ). *
         </span>
       </label>
 
@@ -75,8 +94,8 @@ export function QuoteForm({ productId }: { productId?: number }) {
                 : 'bg-red-50 text-red-800'
             }`}
           >
-            {state.messages.map((m) => (
-              <li key={m}>{m}</li>
+            {state.messages.map((m, i) => (
+              <li key={`${i}-${m}`}>{m}</li>
             ))}
           </ul>
         )}
