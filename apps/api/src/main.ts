@@ -1,10 +1,17 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,            // supprime les champs non prévus
+      forbidNonWhitelisted: true, // et renvoie une erreur s'il y en a
+      transform: true,            // convertit le JSON en objet typé
+    }),
+  );
   const config = new DocumentBuilder()
   .setTitle('API SST')
   .setDescription('Catalogue et demandes de devis')
