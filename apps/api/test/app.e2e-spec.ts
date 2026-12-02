@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
+import { MailService } from './../src/mail/mail.service.js';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -15,6 +16,9 @@ describe('AppController (e2e)', () => {
       // These routes don't touch the database: replace the client so the
       // test runs without PostgreSQL or DATABASE_URL.
       .overrideProvider(PrismaService)
+      .useValue({})
+      // Pas de configuration Resend en test (ni en CI) : faux service d'email
+      .overrideProvider(MailService)
       .useValue({})
       .compile();
 
