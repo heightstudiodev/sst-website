@@ -17,7 +17,7 @@ export function QuoteForm({ productId }: { productId?: number }) {
   const v = state.values ?? {}; // valeurs à réafficher après une erreur
 
   const inputClass =
-    'mt-1 w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-800 focus:outline-none';
+    'mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 focus:border-navy focus:outline-none';
 
   return (
     <form action={action} className="relative mt-6 flex flex-col gap-4">
@@ -69,7 +69,7 @@ export function QuoteForm({ productId }: { productId?: number }) {
           defaultValue={v.message} className={inputClass} />
       </label>
 
-      <label className="flex items-start gap-2 text-sm text-gray-700">
+      <label className="flex items-start gap-2 text-sm text-muted">
         <input name="gdprConsent" type="checkbox" required
           defaultChecked={v.gdprConsent === 'on'} className="mt-1" />
         <span>
@@ -77,7 +77,7 @@ export function QuoteForm({ productId }: { productId?: number }) {
           de devis et me recontacter (voir la{' '}
           {/* Nouvel onglet : le visiteur ne perd pas ce qu'il a déjà saisi */}
           <Link href="/confidentialite" target="_blank" rel="noopener noreferrer"
-            className="text-blue-800 underline hover:no-underline">
+            className="text-navy underline hover:no-underline">
             Politique de confidentialité
           </Link>
           ). *
@@ -90,8 +90,8 @@ export function QuoteForm({ productId }: { productId?: number }) {
           <ul
             className={`rounded p-3 text-sm ${
               state.status === 'success'
-                ? 'bg-green-50 text-green-800'
-                : 'bg-red-50 text-red-800'
+                ? 'bg-success-bg text-success'
+                : 'bg-danger-bg text-danger'
             }`}
           >
             {state.messages.map((m, i) => (
@@ -104,12 +104,12 @@ export function QuoteForm({ productId }: { productId?: number }) {
       <button
         type="submit"
         disabled={pending} // empêche le double envoi
-        className="self-start rounded bg-green-700 px-5 py-2 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+        className="self-start rounded-lg bg-gold px-[26px] py-[15px] font-semibold text-navy hover:bg-gold-light disabled:opacity-60"
       >
         {pending ? 'Envoi en cours…' : 'Envoyer ma demande'}
       </button>
 
-      <p className="text-xs text-gray-500">* Champs obligatoires</p>
+      <p className="text-xs text-muted">* Champs obligatoires</p>
     </form>
   );
 }

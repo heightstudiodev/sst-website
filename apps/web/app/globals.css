@@ -1,26 +1,39 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design tokens de la charte (docs/design/charte-graphique.md).
+   Chaque --color-xxx crée les classes bg-xxx, text-xxx, border-xxx…
+   Règle : aucune couleur en dur dans les composants, seulement ces tokens. */
+@theme {
+  --color-navy: #0B2540;       /* accroche, bloc devis, textes forts */
+  --color-navy-900: #071A2E;   /* pied de page */
+  --color-navy-700: #163A5F;   /* fond des emplacements d'image sur marine */
+  --color-navy-400: #5B7590;   /* contour du bouton secondaire sur marine */
+  --color-gold: #C9A04E;       /* boutons principaux (texte navy), bordures d'accent */
+  --color-gold-light: #D8B46A; /* petits titres sur marine, cadre de la photo */
+  --color-gold-dark: #8A6420;  /* petits textes dorés et icônes sur clair (contraste AA) */
+  --color-ink: #0F1B2A;        /* texte principal */
+  --color-muted: #4A5868;      /* texte secondaire */
+  --color-bg: #F5F6F4;         /* fond de page */
+  --color-line: #E2E6EA;       /* bordures des cartes */
+  --color-on-navy: #C9D6E3;    /* texte secondaire sur marine */
+  --color-placeholder: #DCE4EC;/* fond des emplacements [PHOTO] */
+  --color-cream: #F4EEE1;      /* encart « groupe SST » */
+
+  /* Messages du formulaire (succès / erreur), hors maquette, contraste AA */
+  --color-success: #1E6B3A;
+  --color-success-bg: #E8F3EC;
+  --color-danger: #9B1C1C;
+  --color-danger-bg: #FBECEC;
 }
 
+/* « inline » : la valeur est une variable posée par next/font sur <html>,
+   elle doit être lue au moment de l'utilisation, pas copiée au build. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter), system-ui, sans-serif; /* texte */
+  --font-heading: var(--font-saira), sans-serif;         /* titres : font-heading */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
 }
