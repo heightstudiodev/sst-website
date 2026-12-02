@@ -10,6 +10,9 @@ const SELECT_CREATED = { id: true, status: true, createdAt: true } as const;
 
 type CreatedQuoteRequest = Prisma.QuoteRequestGetPayload<{ select: typeof SELECT_CREATED }>;
 
+// Les données d'une demande, sans le champ piège
+type QuoteData = Omit<CreateQuoteRequestDto, 'website'>;
+
 @Injectable()
 export class QuoteRequestsService {
   private readonly logger = new Logger(QuoteRequestsService.name);
@@ -19,7 +22,19 @@ export class QuoteRequestsService {
     private readonly mail: MailService,
   ) {}
 
-  async create(dto: CreateQuoteRequestDto) {
+  async create(input: CreateQuoteRequestDto): Promise<CreatedQuoteRequest> {
+    // website = honeypot : on le retire des données, il ne va jamais en base
+    // (la colonne n'existe pas : Prisma refuserait la création).
+    const { website, ...dto } = input;
+
+    if (website) {
+      // Seul un robot remplit ce champ invisible. On répond comme si tout
+      // allait bien, pour qu'il ne comprenne pas qu'il a été repéré,
+      // mais rien n'est enregistré ni envoyé. Pas de données perso dans le log.
+      this.logger.warn('Honeypot rempli : demande de devis ignorée');
+      return { id: 0, status: 'NEW', createdAt: new Date() };
+    }
+
     let productName: string | undefined;
     if (dto.productId !== undefined) {
       // Le produit doit exister ET être visible : un visiteur ne peut pas
@@ -43,7 +58,7 @@ export class QuoteRequestsService {
 
   // Enregistre la demande. withProduct = false si le produit a disparu entre-temps.
   private async save(
-    dto: CreateQuoteRequestDto,
+    dto: QuoteData,
   ): Promise<{ created: CreatedQuoteRequest; withProduct: boolean }> {
     try {
       // status (NEW) et createdAt sont remplis par la base
@@ -80,7 +95,7 @@ export class QuoteRequestsService {
   // Envoie les 2 emails en parallèle. Ne lève JAMAIS d'exception : un échec
   // est logué, et la demande (déjà enregistrée) est renvoyée quand même.
   private async sendEmails(
-    dto: CreateQuoteRequestDto,
+    dto: QuoteData,
     created: CreatedQuoteRequest,
     productName: string | undefined,
   ): Promise<void> {

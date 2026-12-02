@@ -68,6 +68,26 @@ describe('QuoteRequestsService', () => {
     expect(mail.send).not.toHaveBeenCalled();
   });
 
+  describe('honeypot (anti-spam)', () => {
+    it("ignore la demande si le champ piège est rempli : rien en base, aucun email", async () => {
+      const result = await service.create({ ...dto, website: 'https://spam.example' });
+
+      expect(result).toMatchObject({ status: 'NEW' }); // même forme qu'une vraie création
+      expect(prisma.product.findFirst).not.toHaveBeenCalled();
+      expect(prisma.quoteRequest.create).not.toHaveBeenCalled();
+      expect(mail.send).not.toHaveBeenCalled();
+    });
+
+    it("n'envoie jamais le champ piège à Prisma", async () => {
+      await service.create({ ...dto, website: undefined });
+
+      expect(prisma.quoteRequest.create).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.not.objectContaining({ website: expect.anything() }) }),
+      );
+      expect(prisma.quoteRequest.create.mock.calls[0][0].data).not.toHaveProperty('website');
+    });
+  });
+
   describe('emails', () => {
     it('envoie le détail à SST et un accusé de réception au client', async () => {
       prisma.product.findFirst.mockResolvedValue({ id: 11, name: 'Fer plat' });

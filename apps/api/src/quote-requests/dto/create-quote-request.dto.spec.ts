@@ -143,6 +143,22 @@ describe('CreateQuoteRequestDto', () => {
     });
   });
 
+  describe('website (honeypot)', () => {
+    it('est accepté par la whitelist, vide ou rempli', async () => {
+      expect(await invalidFields({ ...valid, website: '' })).toEqual([]);
+      expect(await invalidFields({ ...valid, website: 'https://spam.example' })).toEqual([]);
+    });
+
+    it("traite une valeur faite d'espaces comme absente", () => {
+      const dto = plainToInstance(CreateQuoteRequestDto, { ...valid, website: '   ' });
+      expect(dto.website).toBeUndefined();
+    });
+
+    it('refuse plus de 200 caractères', async () => {
+      expect(await invalidFields({ ...valid, website: 'a'.repeat(201) })).toEqual(['website']);
+    });
+  });
+
   describe('productId', () => {
     it('accepte le plus grand Int de PostgreSQL (2147483647)', async () => {
       expect(await invalidFields({ ...valid, productId: 2_147_483_647 })).toEqual([]);
