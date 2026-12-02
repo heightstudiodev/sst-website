@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from './../src/app.module.js';
+import { Prisma } from './../src/generated/prisma/client.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { setupApp } from './../src/setup-app.js';
 
@@ -119,5 +120,44 @@ describe('POST /quote-requests (e2e)', () => {
   it('400 : corps vide', async () => {
     await post({}).expect(400);
     expect(prisma.quoteRequest.create).not.toHaveBeenCalled();
+  });
+
+  // Correctifs de la revue de la PR #13
+  it('400 (et pas 500) : productId null', async () => {
+    await post({ ...valid, productId: null }).expect(400);
+    expect(prisma.product.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('400 (et pas 500) : productId trop grand pour un Int PostgreSQL', async () => {
+    await post({ ...valid, productId: 3_000_000_000 }).expect(400);
+    expect(prisma.product.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("400 : nom et message faits seulement d'espaces", async () => {
+    await post({ ...valid, name: '   ', message: '   ' }).expect(400);
+    expect(prisma.quoteRequest.create).not.toHaveBeenCalled();
+  });
+
+  it('enregistre les champs texte sans les espaces autour', async () => {
+    await post({ ...valid, name: '  Jean Dupont  ', company: '   ' }).expect(201);
+
+    const { data } = prisma.quoteRequest.create.mock.calls[0][0];
+    expect(data.name).toBe('Jean Dupont');
+    expect(data.company).toBeUndefined();
+  });
+
+  it("201 : la demande n'est pas perdue si le produit disparaît pendant l'envoi", async () => {
+    prisma.product.findFirst.mockResolvedValue({ id: 11 });
+    prisma.quoteRequest.create
+      .mockRejectedValueOnce(
+        new Prisma.PrismaClientKnownRequestError('FK', {
+          code: 'P2003',
+          clientVersion: 'test',
+        }),
+      )
+      .mockResolvedValueOnce(created);
+
+    await post({ ...valid, productId: 11 }).expect(201);
+    expect(prisma.quoteRequest.create).toHaveBeenCalledTimes(2);
   });
 });

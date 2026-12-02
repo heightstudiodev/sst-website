@@ -35,10 +35,31 @@ describe('CreateQuoteRequestDto', () => {
     it.each([
       ['absent', undefined],
       ['vide', ''],
+      ["fait seulement d'espaces", '   '],
       ['trop long (101 caractères)', 'a'.repeat(101)],
       ['pas une chaîne', 42],
     ])('refuse un nom %s', async (_label, name) => {
       expect(await invalidFields({ ...valid, name })).toEqual(['name']);
+    });
+  });
+
+  describe('trim des champs texte', () => {
+    it('enlève les espaces autour du nom, de la société et du message', () => {
+      const dto = plainToInstance(CreateQuoteRequestDto, {
+        ...valid,
+        name: '  Jean Dupont  ',
+        company: ' ACME ',
+        message: '\n Bonjour \n',
+      });
+      expect(dto.name).toBe('Jean Dupont');
+      expect(dto.company).toBe('ACME');
+      expect(dto.message).toBe('Bonjour');
+    });
+
+    it("traite une société faite seulement d'espaces comme absente", async () => {
+      const dto = plainToInstance(CreateQuoteRequestDto, { ...valid, company: '   ' });
+      expect(dto.company).toBeUndefined();
+      expect(await validate(dto)).toEqual([]);
     });
   });
 
@@ -90,6 +111,7 @@ describe('CreateQuoteRequestDto', () => {
   describe('message', () => {
     it.each([
       ['vide', ''],
+      ["fait seulement d'espaces", '  \n  '],
       ['trop long (2001 caractères)', 'a'.repeat(2001)],
       ['absent', undefined],
     ])('refuse un message %s', async (_label, message) => {
@@ -122,7 +144,13 @@ describe('CreateQuoteRequestDto', () => {
   });
 
   describe('productId', () => {
+    it('accepte le plus grand Int de PostgreSQL (2147483647)', async () => {
+      expect(await invalidFields({ ...valid, productId: 2_147_483_647 })).toEqual([]);
+    });
+
     it.each([
+      ['null', null],
+      ['trop grand pour un Int PostgreSQL', 2_147_483_648],
       ['0', 0],
       ['négatif', -1],
       ['décimal', 1.5],
