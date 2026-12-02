@@ -1,0 +1,103 @@
+'use server';
+// Tout ce fichier s'exécute sur le serveur Next : le navigateur n'appelle jamais
+// l'API directement, et API_URL n'est jamais exposée au visiteur.
+
+// Ce que l'action renvoie au formulaire (lu par useActionState côté client).
+export type QuoteFormState = {
+  status: 'idle' | 'success' | 'error';
+  messages: string[]; // messages à afficher (erreurs de l'API ou confirmation)
+  // Valeurs saisies, renvoyées en cas d'erreur : React vide le formulaire après
+  // chaque envoi, on s'en sert comme defaultValue pour ne rien faire retaper.
+  values?: Record<string, string>;
+};
+
+// Lit un champ texte du formulaire ; absent ou vide → undefined.
+function field(formData: FormData, name: string): string | undefined {
+  const value = formData.get(name);
+  if (typeof value !== 'string') return undefined;
+  const trimmed = value.trim();
+  return trimmed === '' ? undefined : trimmed;
+}
+
+// Signature imposée par useActionState : (état précédent, données du formulaire).
+export async function createQuoteRequest(
+  _prevState: QuoteFormState,
+  formData: FormData,
+): Promise<QuoteFormState> {
+  const values = {
+    name: field(formData, 'name') ?? '',
+    company: field(formData, 'company') ?? '',
+    phone: field(formData, 'phone') ?? '',
+    email: field(formData, 'email') ?? '',
+    message: field(formData, 'message') ?? '',
+    productId: field(formData, 'productId') ?? '',
+    gdprConsent: formData.get('gdprConsent') === 'on' ? 'on' : '',
+  };
+
+  // On transforme le FormData (tout est texte) en JSON typé pour l'API.
+  // La vraie validation reste dans l'API (DTO) : c'est elle la source de vérité.
+  const body = {
+    name: values.name,
+    company: values.company || undefined, // facultatif : absent plutôt que ""
+    phone: values.phone,
+    email: values.email,
+    message: values.message,
+    // Une case cochée envoie "on" ; décochée, elle n'est pas envoyée du tout.
+    gdprConsent: values.gdprConsent === 'on',
+    productId: values.productId ? Number(values.productId) : undefined,
+  };
+
+  const apiUrl = process.env.API_URL;
+  if (!apiUrl) {
+    console.error('API_URL manquante dans apps/web/.env.local');
+    return {
+      status: 'error',
+      messages: ['Le service est momentanément indisponible. Réessayez plus tard.'],
+      values,
+    };
+  }
+
+  let res: Response;
+  try {
+    res = await fetch(`${apiUrl}/quote-requests`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+    });
+  } catch (error) {
+    // L'API ne répond pas (arrêtée, réseau…)
+    console.error('Envoi du devis impossible :', error);
+    return {
+      status: 'error',
+      messages: ["Impossible d'envoyer votre demande pour le moment. Réessayez plus tard."],
+      values,
+    };
+  }
+
+  if (res.status === 400) {
+    // Erreurs de validation de l'API : message est un tableau (ValidationPipe)
+    // ou une chaîne (BadRequestException du service, ex. produit introuvable).
+    const data = await res.json().catch(() => null);
+    const raw: unknown = data?.message;
+    const messages = Array.isArray(raw)
+      ? raw.map(String)
+      : [typeof raw === 'string' ? raw : 'Certains champs sont invalides.'];
+    return { status: 'error', messages, values };
+  }
+
+  if (!res.ok) {
+    console.error(`L'API a répondu ${res.status} sur POST /quote-requests`);
+    return {
+      status: 'error',
+      messages: ['Une erreur est survenue. Réessayez plus tard.'],
+      values,
+    };
+  }
+
+  // Succès : on ne renvoie pas les valeurs, le formulaire repart vide.
+  return {
+    status: 'success',
+    messages: ['Merci ! Votre demande de devis a bien été envoyée. Nous vous recontactons rapidement.'],
+  };
+}
