@@ -11,6 +11,28 @@ export const SITE_CONTACT = {
   snapcoolUrl: 'https://snapcool.173-212-225-89.sslip.io/' as string | null,
 };
 
+// Informations légales (pages /mentions-legales et /confidentialite).
+// Même règle : null = inconnu, la page affiche l'emplacement à la place.
+export const LEGAL_INFO = {
+  companyName: 'Steel Service Trading', // raison sociale (nom affiché sur le site)
+  legalForm: null as string | null,     // [FORME JURIDIQUE] ex. SARL
+  capital: null as string | null,       // [CAPITAL SOCIAL]
+  rcNumber: null as string | null,      // [N° RC] + ville du tribunal
+  ice: null as string | null,           // [ICE] identifiant commun de l'entreprise (Maroc)
+  publicationDirector: null as string | null, // [DIRECTEUR DE PUBLICATION]
+  cndpNumber: null as string | null,    // [N° DE DÉCLARATION CNDP]
+  host: {
+    name: null as string | null,        // [HÉBERGEUR]
+    address: null as string | null,     // [ADRESSE DE L'HÉBERGEUR]
+    phone: null as string | null,       // [TÉLÉPHONE DE L'HÉBERGEUR]
+  },
+};
+
+// Affiche la valeur si elle est connue, sinon l'emplacement [ENTRE CROCHETS]
+export function orPlaceholder(value: string | null, placeholder: string): string {
+  return value ?? placeholder;
+}
+
 // Menu principal, partagé par le menu ordinateur et le menu burger.
 // Liens absolus (/#…) : ils marchent depuis n'importe quelle page du site.
 export const NAV_LINKS = [

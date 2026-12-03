@@ -45,9 +45,9 @@ compter du dernier contact** venant du prospect.
 - **Les emails** envoyés à SST contiennent aussi ces données : la boîte de SST
   doit suivre la même durée de conservation (purge manuelle ou règle de la
   messagerie).
-- **La page `/confidentialite`** (à écrire) doit indiquer cette durée de 3 ans,
-  la finalité (répondre à la demande de devis), et comment exercer ses droits
-  (accès, rectification, suppression).
+- **La page `/confidentialite`** (SST-25) indique cette durée de 3 ans, la
+  finalité (répondre à la demande de devis), les destinataires et comment
+  exercer ses droits. Toute modification de cette décision doit y être reportée.
 
 ## Note technique liée : l'IP du visiteur
 
