@@ -1,12 +1,13 @@
 import Link from 'next/link';
-import { SITE_CONTACT } from '@/lib/site';
+import { SITE_CONTACT, orPlaceholder } from '@/lib/site';
+import { DemoNotice } from '@/components/ui/demo-notice';
 import { container } from '@/components/ui/styles';
 
 // Pied de page commun à tout le site (placé dans app/layout.tsx).
-// id="contact" : cible du lien « Contact » du menu.
+// Coordonnées résumées ; le détail (carte, WhatsApp…) est sur /contact.
 export function SiteFooter() {
   return (
-    <footer id="contact" className="bg-navy-900 text-on-navy">
+    <footer className="bg-navy-900 text-on-navy">
       <div className={`${container} grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-8 py-12`}>
         <div>
           <p className="mb-2 font-heading text-lg font-bold text-white">Steel Service Trading</p>
@@ -15,14 +16,18 @@ export function SiteFooter() {
 
         <div>
           <p className="mb-2 font-semibold text-white">Contact</p>
-          {/* Coordonnées à fournir : on n'invente rien (lib/site.ts) */}
+          {/* Coordonnées de lib/site.ts ; en démo, aucun lien tel: (voir /contact) */}
           <address className="text-[15px] not-italic">
-            {SITE_CONTACT.address ?? '[ADRESSE]'}
+            {orPlaceholder(SITE_CONTACT.address, '[ADRESSE]')}
             <br />
-            {SITE_CONTACT.phone ?? '[TÉLÉPHONE]'}
+            {orPlaceholder(SITE_CONTACT.phoneDisplay, '[TÉLÉPHONE]')}
             <br />
-            {SITE_CONTACT.email ?? '[EMAIL]'}
+            {orPlaceholder(SITE_CONTACT.email, '[EMAIL]')}
           </address>
+          <DemoNotice compact />
+          <p className="mt-3 text-[15px]">
+            <Link href="/contact" className="underline hover:text-white">Toutes nos coordonnées →</Link>
+          </p>
         </div>
 
         <div>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalPage, LegalSection } from '@/components/legal/legal-page';
-import { LEGAL_INFO, SITE_CONTACT, orPlaceholder } from '@/lib/site';
+import { LEGAL_INFO, LEGAL_CONTACT, orPlaceholder } from '@/lib/site';
 
 // Page statique : aucune donnée externe, Next la génère une fois au build.
 export const metadata: Metadata = {
@@ -23,13 +23,13 @@ export default function MentionsLegalesPage() {
           <li>Raison sociale : {LEGAL_INFO.companyName}</li>
           <li>Forme juridique : {orPlaceholder(LEGAL_INFO.legalForm, '[FORME JURIDIQUE]')}</li>
           <li>Capital social : {orPlaceholder(LEGAL_INFO.capital, '[CAPITAL SOCIAL]')}</li>
-          <li>Siège social : {orPlaceholder(SITE_CONTACT.address, '[ADRESSE]')}</li>
+          <li>Siège social : {orPlaceholder(LEGAL_CONTACT.address, '[ADRESSE]')}</li>
           <li>
             Registre du commerce : {orPlaceholder(LEGAL_INFO.rcNumber, '[N° RC ET VILLE DU TRIBUNAL]')}
           </li>
           <li>ICE : {orPlaceholder(LEGAL_INFO.ice, '[ICE]')}</li>
-          <li>Téléphone : {orPlaceholder(SITE_CONTACT.phone, '[TÉLÉPHONE]')}</li>
-          <li>Email : {orPlaceholder(SITE_CONTACT.email, '[EMAIL]')}</li>
+          <li>Téléphone : {orPlaceholder(LEGAL_CONTACT.phone, '[TÉLÉPHONE]')}</li>
+          <li>Email : {orPlaceholder(LEGAL_CONTACT.email, '[EMAIL]')}</li>
         </ul>
       </LegalSection>
 
@@ -67,7 +67,7 @@ export default function MentionsLegalesPage() {
       <LegalSection title="Contact">
         <p>
           Pour toute question sur le site, écrivez-nous à{' '}
-          {orPlaceholder(SITE_CONTACT.email, '[EMAIL]')}.
+          {orPlaceholder(LEGAL_CONTACT.email, '[EMAIL]')}.
         </p>
       </LegalSection>
     </LegalPage>
