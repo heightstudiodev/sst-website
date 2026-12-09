@@ -10,96 +10,68 @@ type SeedCategory = SeedProduct & { products: SeedProduct[] };
 
 const catalogue: SeedCategory[] = [
   {
+    name: 'Ferraille',
+    slug: 'ferraille',
+    description: 'Ferraille recyclée en bon état, triée et contrôlée avant expédition.',
+    products: [
+      {
+        name: 'Ferraille lourde HMS 1 & 2',
+        slug: 'ferraille-hms-1-2',
+        description: 'Heavy Melting Steel : ferraille lourde issue de démolition et de chutes industrielles, pour les aciéries.',
+      },
+      {
+        name: 'Ferraille broyée (shredded)',
+        slug: 'ferraille-broyee',
+        description: 'Ferraille passée au broyeur, dense et homogène, facile à charger et à fondre.',
+      },
+      {
+        name: 'Ferraille en paquets (bundles)',
+        slug: 'ferraille-paquets',
+        description: 'Chutes de tôles fines compactées en paquets, pour un transport optimisé.',
+      },
+    ],
+  },
+  {
     name: 'Tôles',
     slug: 'toles',
-    description:
-      'Tôles acier pour la construction, la chaudronnerie et la serrurerie.',
+    description: "Tôles d'acier pour l'industrie, la construction et la chaudronnerie.",
     products: [
       {
         name: 'Tôle laminée à chaud',
         slug: 'tole-laminee-a-chaud',
-        description:
-          'Tôle en acier noir laminée à chaud, pour la construction métallique.',
+        description: 'Tôle en acier noir laminée à chaud, pour la construction métallique et les structures.',
+      },
+      {
+        name: 'Tôle laminée à froid',
+        slug: 'tole-laminee-a-froid',
+        description: 'Tôle à surface lisse et épaisseur précise, pour la tôlerie et les pièces de précision.',
       },
       {
         name: 'Tôle galvanisée',
         slug: 'tole-galvanisee',
-        description: 'Tôle revêtue de zinc, protégée contre la corrosion.',
-      },
-      {
-        name: 'Tôle larmée',
-        slug: 'tole-larmee',
-        description: 'Tôle antidérapante à relief, pour planchers et marches.',
+        description: 'Tôle revêtue de zinc, protégée contre la corrosion, pour la toiture et le bardage.',
       },
     ],
   },
   {
-    name: 'Poutrelles',
-    slug: 'poutrelles',
-    description:
-      'Profilés pour les structures porteuses et les charpentes métalliques.',
+    name: 'Bobines',
+    slug: 'bobines',
+    description: "Bobines d'acier pour les usines de transformation et de découpe.",
     products: [
       {
-        name: 'Poutrelle IPE',
-        slug: 'poutrelle-ipe',
-        description:
-          'Profilé en I à ailes parallèles, pour les poutres et linteaux.',
+        name: 'Bobine laminée à chaud',
+        slug: 'bobine-laminee-a-chaud',
+        description: 'Bobine HRC en acier laminé à chaud, matière première pour tubes, profilés et tôles.',
       },
       {
-        name: 'Poutrelle HEA',
-        slug: 'poutrelle-hea',
-        description: 'Profilé en H à larges ailes, série légère.',
+        name: 'Bobine laminée à froid',
+        slug: 'bobine-laminee-a-froid',
+        description: "Bobine CRC à finition lisse, pour l'électroménager, l'automobile et l'emballage.",
       },
       {
-        name: 'Poutrelle HEB',
-        slug: 'poutrelle-heb',
-        description:
-          'Profilé en H à larges ailes, série normale, pour les fortes charges.',
-      },
-    ],
-  },
-  {
-    name: 'Tubes',
-    slug: 'tubes',
-    description:
-      'Tubes acier pour la structure, la serrurerie et la mécanique.',
-    products: [
-      {
-        name: 'Tube carré',
-        slug: 'tube-carre',
-        description:
-          'Tube de section carrée, pour cadres, portails et structures légères.',
-      },
-      {
-        name: 'Tube rond',
-        slug: 'tube-rond',
-        description:
-          'Tube de section ronde, pour garde-corps et mains courantes.',
-      },
-      {
-        name: 'Tube rectangulaire',
-        slug: 'tube-rectangulaire',
-        description:
-          'Tube de section rectangulaire, pour ossatures et châssis.',
-      },
-    ],
-  },
-  {
-    name: 'Barres',
-    slug: 'barres',
-    description: 'Barres pleines pour l’usinage, la forge et la serrurerie.',
-    products: [
-      {
-        name: 'Rond plein',
-        slug: 'rond-plein',
-        description:
-          'Barre pleine de section ronde, pour l’usinage et les axes.',
-      },
-      {
-        name: 'Fer plat',
-        slug: 'fer-plat',
-        description:
-          'Barre pleine de section rectangulaire, pour pattes et renforts.',
+        name: 'Bobine galvanisée',
+        slug: 'bobine-galvanisee',
+        description: 'Bobine revêtue de zinc, pour la fabrication de toitures, de bardages et de profilés.',
       },
     ],
   },
