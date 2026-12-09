@@ -6,8 +6,8 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
-    // Valeur de test uniquement (pas un vrai secret) : sans elle, l'API refuserait
+    // Valeurs de test uniquement (pas de vrais secrets) : sans elles, l'API refuserait
     // de démarrer, en local comme en CI.
-    env: { INTERNAL_API_TOKEN: 'test-internal-token' },
+    env: { INTERNAL_API_TOKEN: 'test-internal-token', JWT_SECRET: 'test-jwt-secret' },
   },
 });
