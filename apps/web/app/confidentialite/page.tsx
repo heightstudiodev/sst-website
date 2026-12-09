@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalPage, LegalSection } from '@/components/legal/legal-page';
-import { LEGAL_INFO, SITE_CONTACT, orPlaceholder } from '@/lib/site';
+import { LEGAL_INFO, LEGAL_CONTACT, orPlaceholder } from '@/lib/site';
 
 // Page statique : aucune donnée externe, Next la génère une fois au build.
 // Durée de conservation et données non conservées :
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default function ConfidentialitePage() {
-  const email = orPlaceholder(SITE_CONTACT.email, '[EMAIL]');
+  const email = orPlaceholder(LEGAL_CONTACT.email, '[EMAIL]');
   const host = orPlaceholder(LEGAL_INFO.host.name, '[HÉBERGEUR]');
 
   return (
@@ -31,7 +31,7 @@ export default function ConfidentialitePage() {
 
       <LegalSection title="Responsable du traitement">
         <p>
-          {LEGAL_INFO.companyName}, {orPlaceholder(SITE_CONTACT.address, '[ADRESSE]')}. Email :{' '}
+          {LEGAL_INFO.companyName}, {orPlaceholder(LEGAL_CONTACT.address, '[ADRESSE]')}. Email :{' '}
           {email}. Déclaration auprès de la CNDP :{' '}
           {orPlaceholder(LEGAL_INFO.cndpNumber, '[N° DE DÉCLARATION CNDP]')}.
         </p>
