@@ -65,3 +65,11 @@ enum QuoteRequestStatus {
 
   @@map("quote_request_status")
 }
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique                    // un seul compte par email
+  passwordHash String   @map("password_hash")      // le HASH, jamais le mot de passe
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("admin_users")
+}
