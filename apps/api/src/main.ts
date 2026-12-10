@@ -10,6 +10,7 @@ async function bootstrap() {
   .setTitle('API SST')
   .setDescription('Catalogue et demandes de devis')
   .setVersion('1.0')
+  .addBearerAuth()
   .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);
