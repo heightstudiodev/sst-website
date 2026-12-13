@@ -28,7 +28,7 @@ async function QuoteRequestDetail({ params }: { params: Promise<{ id: string }> 
 
   return (
     <section className="mt-8">
-      <Link href="/admin/devis" className="font-semibold text-navy underline">
+      <Link href="/admin/devis" className="font-semibold text-steel underline">
         ← Toutes les demandes
       </Link>
 
@@ -51,14 +51,14 @@ async function QuoteRequestDetail({ params }: { params: Promise<{ id: string }> 
           )}
           <dt className="text-muted">Email</dt>
           <dd>
-            <a href={`mailto:${encodeURIComponent(request.email)}`} className="text-navy underline">
+            <a href={`mailto:${encodeURIComponent(request.email)}`} className="text-steel underline">
               {request.email}
             </a>
           </dd>
           <dt className="text-muted">Téléphone</dt>
           <dd>
             {/* Le numéro vient d'un visiteur : on ne garde que chiffres et + dans le lien */}
-            <a href={`tel:${request.phone.replace(/[^\d+]/g, '')}`} className="text-navy underline">
+            <a href={`tel:${request.phone.replace(/[^\d+]/g, '')}`} className="text-steel underline">
               {request.phone}
             </a>
           </dd>
@@ -66,7 +66,7 @@ async function QuoteRequestDetail({ params }: { params: Promise<{ id: string }> 
             <>
               <dt className="text-muted">Produit</dt>
               <dd>
-                <Link href={`/produits/${request.product.slug}`} className="text-navy underline">
+                <Link href={`/produits/${request.product.slug}`} className="text-steel underline">
                   {request.product.name}
                 </Link>
               </dd>

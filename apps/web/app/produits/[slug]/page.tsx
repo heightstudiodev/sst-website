@@ -38,19 +38,19 @@ export default async function ProductPage({
   return (
     <main className="mx-auto max-w-3xl p-6">
       <p className="text-sm text-muted">{product.category.name}</p>
-      <h1 className="font-heading text-3xl font-bold text-navy">{product.name}</h1>
+      <h1 className="font-heading text-3xl font-bold text-steel">{product.name}</h1>
       {product.description && (
         <p className="mt-4 text-muted">{product.description}</p>
       )}
       {/* Link plutôt que <a> : navigation côté client et préchargement de Next */}
       <Link
         href={`/devis?productId=${product.id}`}
-        className="mt-6 mb-6 inline-block rounded-lg bg-gold px-[26px] py-[15px] font-semibold text-navy hover:bg-gold-light"
+        className="mt-6 mb-6 inline-block rounded-sm bg-signal px-7 py-[15px] font-semibold text-steel-900 hover:bg-signal-light"
       >
         Demander un devis
       </Link>
       <br />
-        <Link href="/catalogue" className="text-sm text-gold-dark hover:underline">
+        <Link href="/catalogue" className="text-sm text-signal-dark hover:underline">
             ← Retour au catalogue
         </Link>
     </main>

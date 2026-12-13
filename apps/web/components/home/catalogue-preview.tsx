@@ -1,7 +1,8 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { getCategories } from '@/lib/categories';
-import { Eyebrow } from '@/components/ui/eyebrow';
+import { getCategoryImage } from '@/lib/category-images';
 import { ImagePlaceholder } from '@/components/ui/image-placeholder';
 import { card, container, sectionTitle } from '@/components/ui/styles';
 import CatalogueErrorBoundary from './catalogue-error-boundary';
@@ -15,14 +16,13 @@ const grid = 'grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-5';
 // seules les cartes attendent l'API (GET /categories).
 export function CataloguePreview() {
   return (
-    <section id="catalogue" className={`${container} scroll-mt-6 pt-[72px] pb-8`}>
+    <section id="catalogue" className={`${container} scroll-mt-6 pt-24 pb-8`}>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <Eyebrow className="mb-2">Catalogue</Eyebrow>
           <h2 className={sectionTitle}>Nos produits</h2>
         </div>
-        <Link href="/catalogue" className="font-semibold text-gold-dark underline-offset-4 hover:underline">
-          Voir tout le catalogue →
+        <Link href="/catalogue" className="font-semibold text-signal-dark underline-offset-4 hover:underline">
+          Voir tout le catalogue
         </Link>
       </div>
 
@@ -50,10 +50,22 @@ async function CategoryCards() {
         <li key={category.id}>
           <Link
             href="/catalogue"
-            className={`${card} flex h-full flex-col overflow-hidden text-ink hover:border-gold`}
+            className={`${card} flex h-full flex-col overflow-hidden text-ink hover:border-signal`}
           >
-            {/* Les catégories n'ont pas encore d'image */}
-            <ImagePlaceholder label={`[PHOTO ${category.name}]`} heightClass="h-[140px]" />
+            {getCategoryImage(category.slug) ? (
+              // Photo décorative : le nom de la catégorie est écrit juste en dessous
+              <div className="relative h-[160px]">
+                <Image
+                  src={getCategoryImage(category.slug)!}
+                  alt=""
+                  fill
+                  sizes="(min-width: 1200px) 280px, (min-width: 640px) 45vw, 100vw"
+                  className="object-cover"
+                />
+              </div>
+            ) : (
+              <ImagePlaceholder label={`[PHOTO ${category.name}]`} heightClass="h-[160px]" />
+            )}
             <div className="p-[18px]">
               <p className="font-heading text-[19px] font-bold">{category.name}</p>
               {category.description && (

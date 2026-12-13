@@ -1,7 +1,6 @@
-import { Eyebrow } from '@/components/ui/eyebrow';
-import { card, container, sectionTitle } from '@/components/ui/styles';
+import { container, sectionTitle } from '@/components/ui/styles';
 
-// 4. Nos activités : 3 cartes avec bordure haute dorée de 4 px
+// 4. Nos activités : titre à gauche, liste à droite séparée par des filets (pas de cartes).
 const ACTIVITIES = [
   {
     title: 'Ferraille recyclée',
@@ -20,19 +19,18 @@ const ACTIVITIES = [
 export function Activities() {
   return (
     // scroll-mt : laisse un peu d'air au-dessus quand on arrive via /#activites
-    <section id="activites" className={`${container} scroll-mt-6 pt-[88px] pb-8`}>
-      <Eyebrow className="mb-2">Nos activités</Eyebrow>
-      <h2 className={`${sectionTitle} mb-10 max-w-[720px]`}>
+    <section id="activites" aria-labelledby="activites-titre" className={`${container} grid scroll-mt-6 gap-10 pt-24 pb-8 lg:grid-cols-[2fr_3fr] lg:gap-16`}>
+      <h2 id="activites-titre" className={`${sectionTitle} max-w-[460px]`}>
         Trois métiers, un seul objectif : le bon métal, au bon prix, au bon moment.
       </h2>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-6">
+      <ul className="border-t border-steel">
         {ACTIVITIES.map((activity) => (
-          <article key={activity.title} className={`${card} flex flex-col gap-3 border-t-4 border-t-gold p-7`}>
-            <h3 className="font-heading text-[22px] font-bold">{activity.title}</h3>
+          <li key={activity.title} className="grid gap-2 border-b border-line py-6 sm:grid-cols-[200px_1fr] sm:gap-8">
+            <h3 className="font-heading text-2xl leading-tight font-semibold">{activity.title}</h3>
             <p className="text-muted">{activity.text}</p>
-          </article>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

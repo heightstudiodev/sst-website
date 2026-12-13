@@ -10,7 +10,7 @@ import { catchError, type ErrorInfo } from 'next/error';
 // ce message ; le reste de l'accueil s'affiche normalement.
 function CatalogueError(_props: object, { retry }: ErrorInfo) {
   return (
-    <div role="alert" className="rounded-xl border border-line bg-white p-6">
+    <div role="alert" className="rounded-sm border border-line bg-white p-6">
       <p className="text-muted">
         Le catalogue est momentanément indisponible. Merci de réessayer dans quelques instants.
       </p>
@@ -19,11 +19,11 @@ function CatalogueError(_props: object, { retry }: ErrorInfo) {
         <button
           type="button"
           onClick={() => retry()}
-          className="rounded-lg bg-navy px-4 py-2 font-semibold text-white hover:bg-navy-700"
+          className="rounded-sm bg-steel px-4 py-2 font-semibold text-white hover:bg-steel-700"
         >
           Réessayer
         </button>
-        <Link href="/catalogue" className="font-semibold text-gold-dark underline">
+        <Link href="/catalogue" className="font-semibold text-signal-dark underline">
           Ouvrir le catalogue
         </Link>
       </div>

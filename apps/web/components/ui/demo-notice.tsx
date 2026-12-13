@@ -8,15 +8,15 @@ export function DemoNotice({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <p className="mt-2 inline-block rounded bg-gold px-2 py-0.5 text-xs font-semibold text-navy">
+      <p className="mt-2 inline-block rounded bg-signal px-2 py-0.5 text-xs font-semibold text-steel">
         Coordonnées de démonstration
       </p>
     );
   }
 
   return (
-    <div role="note" className="rounded-xl border-l-4 border-gold bg-cream p-5">
-      <p className="font-semibold text-navy">Coordonnées de démonstration</p>
+    <div role="note" className="rounded-sm border-l-4 border-signal bg-plate p-5">
+      <p className="font-semibold text-steel">Coordonnées de démonstration</p>
       <p className="mt-1 text-sm text-muted">
         Les coordonnées ci-dessous sont fictives, en attendant les vraies informations de SST.
         Le téléphone et WhatsApp ne sont donc pas cliquables.

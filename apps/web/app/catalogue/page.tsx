@@ -10,7 +10,7 @@ export default async function CataloguePage() {
 
   return (
     <main className="mx-auto max-w-4xl p-6">         {/* centré, largeur max, marges */}
-      <h1 className="font-heading text-3xl font-bold text-navy">Catalogue</h1>
+      <h1 className="font-heading text-3xl font-bold text-steel">Catalogue</h1>
 
       {categories.length === 0 ? (                   // aucun catalogue pour l'instant
         <p className="mt-8 text-muted">Le catalogue sera bientôt disponible.</p>
@@ -20,7 +20,7 @@ export default async function CataloguePage() {
 
       {categories.map((category) => (                // une section par catégorie
         <section key={category.id} className="mt-8">  {/* key : obligatoire dans une liste React */}
-          <h2 className="font-heading text-2xl font-semibold text-navy">
+          <h2 className="font-heading text-2xl font-semibold text-steel">
             {/* Le titre mène à la page de la catégorie seule */}
             <Link href={`/catalogue/${category.slug}`} className="hover:underline">
               {category.name}

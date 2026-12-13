@@ -12,7 +12,7 @@ export function Eyebrow({
   return (
     <p
       className={`text-[13px] font-semibold tracking-[0.1em] uppercase ${
-        onNavy ? 'text-gold-light' : 'text-gold-dark'
+        onNavy ? 'text-signal-light' : 'text-signal-dark'
       } ${className}`}
     >
       {children}

@@ -52,7 +52,7 @@ async function QuoteRequestList({ searchParams }: { searchParams: SearchParams }
 
   const filterClass = (active: boolean) =>
     `rounded-full border px-4 py-1.5 text-sm font-semibold ${
-      active ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:border-navy'
+      active ? 'border-steel bg-steel text-white' : 'border-line bg-white text-steel hover:border-steel'
     }`;
 
   return (
@@ -83,7 +83,7 @@ async function QuoteRequestList({ searchParams }: { searchParams: SearchParams }
             <li key={item.id}>
               <Link
                 href={`/admin/devis/${item.id}`}
-                className={`${card} flex flex-wrap items-center justify-between gap-3 p-4 hover:border-navy`}
+                className={`${card} flex flex-wrap items-center justify-between gap-3 p-4 hover:border-steel`}
               >
                 <div>
                   <p className="font-semibold">
@@ -105,7 +105,7 @@ async function QuoteRequestList({ searchParams }: { searchParams: SearchParams }
       {totalPages > 1 && (
         <nav aria-label="Pagination" className="mt-6 flex items-center justify-between">
           {page > 1 ? (
-            <Link href={listHref(status, page - 1)} className="font-semibold text-navy underline">
+            <Link href={listHref(status, page - 1)} className="font-semibold text-steel underline">
               ← Précédente
             </Link>
           ) : (
@@ -115,7 +115,7 @@ async function QuoteRequestList({ searchParams }: { searchParams: SearchParams }
             Page {page} sur {totalPages}
           </span>
           {page < totalPages ? (
-            <Link href={listHref(status, page + 1)} className="font-semibold text-navy underline">
+            <Link href={listHref(status, page + 1)} className="font-semibold text-steel underline">
               Suivante →
             </Link>
           ) : (

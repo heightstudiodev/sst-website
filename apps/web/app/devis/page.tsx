@@ -70,7 +70,7 @@ async function QuoteSection({
   return (
     <>
       {product && (
-        <p className="mt-6 rounded-lg border border-line border-l-4 border-l-gold bg-white p-3 text-navy">
+        <p className="mt-6 rounded-sm border border-line border-l-4 border-l-signal bg-white p-3 text-steel">
           Devis pour : <strong>{product.name}</strong>
         </p>
       )}
@@ -95,7 +95,7 @@ function QuoteSectionSkeleton() {
 export default function DevisPage({ searchParams }: PageProps<'/devis'>) {
   return (
     <main className="mx-auto w-full max-w-2xl p-6">
-      <h1 className="font-heading text-3xl font-bold text-navy">Demande de devis</h1>
+      <h1 className="font-heading text-3xl font-bold text-steel">Demande de devis</h1>
       <p className="mt-2 text-muted">
         Décrivez votre besoin (produits, quantités, dimensions…) : nous vous
         répondons rapidement.

@@ -13,7 +13,7 @@ export function CategoryFilter({
 }) {
   const chip = (active: boolean) =>
     `rounded-full border px-4 py-1.5 text-sm font-semibold ${
-      active ? 'border-navy bg-navy text-white' : 'border-line bg-white text-navy hover:border-navy'
+      active ? 'border-steel bg-steel text-white' : 'border-line bg-white text-steel hover:border-steel'
     }`;
 
   return (

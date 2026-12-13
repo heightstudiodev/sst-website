@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DemoNotice } from '@/components/ui/demo-notice';
-import { Eyebrow } from '@/components/ui/eyebrow';
 import { WhatsappButton } from '@/components/ui/whatsapp-button';
 import { card, primaryButton } from '@/components/ui/styles';
 import { SITE_CONTACT, mailtoHref, mapsHref, orPlaceholder, phoneHref } from '@/lib/site';
@@ -42,13 +41,13 @@ function ContactCard({
   children: React.ReactNode;
 }) {
   return (
-    <article className={`${card} flex flex-col gap-3 border-t-4 border-t-gold p-6`}>
+    <article className={`${card} flex flex-col gap-3 border-t-4 border-t-signal p-6`}>
       <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none"
         stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-        className="text-gold-dark">
+        className="text-signal-dark">
         {icon}
       </svg>
-      <h2 className="font-heading text-xl font-bold text-navy">{title}</h2>
+      <h2 className="font-heading text-xl font-bold text-steel">{title}</h2>
       <div className="text-ink">{children}</div>
     </article>
   );
@@ -58,12 +57,11 @@ export default function ContactPage() {
   const tel = phoneHref();    // null en démo : le numéro est affiché sans lien
   const mailto = mailtoHref();
   const maps = mapsHref();
-  const linkClass = 'font-semibold text-gold-dark underline underline-offset-4 hover:no-underline';
+  const linkClass = 'font-semibold text-signal-dark underline underline-offset-4 hover:no-underline';
 
   return (
     <main className="mx-auto w-full max-w-[1200px] px-6 pt-14 pb-20">
-      <Eyebrow className="mb-2">Contact</Eyebrow>
-      <h1 className="font-heading text-[clamp(32px,4vw,44px)] leading-[1.1] font-bold text-navy">
+      <h1 className="font-heading text-[clamp(32px,4vw,44px)] leading-[1.1] font-bold text-steel">
         Contactez SST
       </h1>
       <p className="mt-3 max-w-[640px] text-lg text-muted">
@@ -103,11 +101,11 @@ export default function ContactPage() {
         </ContactCard>
       </div>
 
-      <section aria-labelledby="actions-contact" className="mt-12 rounded-2xl bg-navy px-8 py-10 text-white">
+      <section aria-labelledby="actions-contact" className="mt-12 rounded-sm bg-steel px-8 py-10 text-white">
         <h2 id="actions-contact" className="font-heading text-[clamp(24px,3vw,32px)] font-bold">
           Un projet ? Parlons-en.
         </h2>
-        <p className="mt-2 text-on-navy">
+        <p className="mt-2 text-on-steel">
           Décrivez votre besoin, nous revenons vers vous avec une offre claire.
         </p>
         <div className="mt-6 flex flex-wrap items-center gap-3">
