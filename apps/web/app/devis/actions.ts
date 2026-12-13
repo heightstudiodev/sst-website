@@ -3,6 +3,7 @@
 // l'API directement, et API_URL n'est jamais exposée au visiteur.
 
 import { getClientIp } from '@/lib/client-ip';
+import { HONEYPOT_FIELD } from '@/lib/honeypot';
 
 // Ce que l'action renvoie au formulaire (lu par useActionState côté client).
 export type QuoteFormState = {
@@ -67,7 +68,7 @@ export async function createQuoteRequest(
     productId: toProductId(values.productId),
     // Honeypot : vide pour un humain. Transmis tel quel, c'est l'API qui décide.
     // Pas dans `values` : on ne le réaffiche jamais.
-    website: field(formData, 'website'),
+    website: field(formData, HONEYPOT_FIELD),
   };
 
   const apiUrl = process.env.API_URL;
