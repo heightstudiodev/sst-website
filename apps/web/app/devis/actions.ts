@@ -2,7 +2,7 @@
 // Tout ce fichier s'exécute sur le serveur Next : le navigateur n'appelle jamais
 // l'API directement, et API_URL n'est jamais exposée au visiteur.
 
-import { headers } from 'next/headers';
+import { getClientIp } from '@/lib/client-ip';
 
 // Ce que l'action renvoie au formulaire (lu par useActionState côté client).
 export type QuoteFormState = {
@@ -27,16 +27,6 @@ function field(formData: FormData, name: string): string | undefined {
 function toProductId(raw: string): number | undefined {
   const id = Number(raw);
   return raw !== '' && Number.isInteger(id) && id > 0 ? id : undefined;
-}
-
-// IP du visiteur, telle que la voit le serveur Next. Comme c'est Next (et pas le
-// navigateur) qui appelle l'API, on la transmet pour que l'API limite les
-// demandes par visiteur. x-forwarded-for peut contenir une chaîne
-// « client, proxy1, proxy2 » : le visiteur est le premier.
-async function getClientIp(): Promise<string | undefined> {
-  const h = await headers();
-  const forwarded = h.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || h.get('x-real-ip')?.trim() || undefined;
 }
 
 // Message du 429 : Retry-After donne le nombre de secondes à attendre.
