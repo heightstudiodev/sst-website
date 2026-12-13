@@ -1,7 +1,7 @@
 import 'server-only';
 import { cookies } from 'next/headers';
+import { SESSION_COOKIE } from './session-cookie';
 
-export const SESSION_COOKIE = 'sst_admin';
 const SESSION_MAX_AGE = 8 * 60 * 60; // 8 h : même durée que le JWT (expiresIn: '8h')
 
 // Range le jeton reçu de l'API dans un cookie du navigateur
