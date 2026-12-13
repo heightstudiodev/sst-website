@@ -5,6 +5,7 @@
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { createQuoteRequest, type QuoteFormState } from './actions';
+import { HONEYPOT_FIELD } from '@/lib/honeypot';
 
 const initialState: QuoteFormState = { status: 'idle', messages: [] };
 
@@ -32,8 +33,20 @@ export function QuoteForm({ productId }: { productId?: number }) {
           jamais rempli par le navigateur. */}
       <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
         <label>
-          Site web (ne pas remplir)
-          <input name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+          Laisser ce champ vide
+          {/* Nom et libellé neutres + attributs qui demandent à Chrome et aux gestionnaires
+              de mots de passe (LastPass, 1Password, Bitwarden, Dashlane) de l'ignorer */}
+          <input
+            name={HONEYPOT_FIELD}
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            defaultValue=""
+            data-lpignore="true"
+            data-1p-ignore
+            data-bwignore
+            data-form-type="other"
+          />
         </label>
       </div>
 
