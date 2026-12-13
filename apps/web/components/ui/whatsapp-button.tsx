@@ -1,12 +1,12 @@
 import { SITE_CONTACT, whatsappHref } from '@/lib/site';
-import { secondaryButtonOnLight, secondaryButtonOnNavy } from './styles';
+import { secondaryButtonOnLight, secondaryButtonOnSteel } from './styles';
 
 // Bouton « Écrire sur WhatsApp ». Un vrai lien wa.me seulement si le numéro
 // est connu et que l'on n'est pas en démo (whatsappHref) ; sinon le même
 // bouton, désactivé, sans aucun lien.
 export function WhatsappButton({ onNavy = false }: { onNavy?: boolean }) {
   const href = whatsappHref();
-  const className = onNavy ? secondaryButtonOnNavy : secondaryButtonOnLight;
+  const className = onNavy ? secondaryButtonOnSteel : secondaryButtonOnLight;
 
   const content = (
     <>

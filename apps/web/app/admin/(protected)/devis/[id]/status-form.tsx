@@ -20,7 +20,7 @@ export function StatusForm({ id, status }: { id: number; status: QuoteStatus }) 
         <select
           name="status"
           defaultValue={status}
-          className="mt-1 block rounded-lg border border-line bg-white px-3 py-2 focus:border-navy focus:outline-none"
+          className="mt-1 block rounded-sm border border-line bg-white px-3 py-2 focus:border-steel focus:outline-none"
         >
           {QUOTE_STATUSES.map((s) => (
             <option key={s} value={s}>

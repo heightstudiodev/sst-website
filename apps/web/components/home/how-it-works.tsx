@@ -1,4 +1,3 @@
-import { Eyebrow } from '@/components/ui/eyebrow';
 import { container, sectionTitle } from '@/components/ui/styles';
 
 // 6. Comment ça marche : 3 étapes numérotées.
@@ -20,19 +19,18 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section aria-labelledby="comment-ca-marche" className={`${container} pt-[72px] pb-8`}>
-      <Eyebrow className="mb-2">Comment ça marche</Eyebrow>
-      <h2 id="comment-ca-marche" className={`${sectionTitle} mb-8`}>
+    <section aria-labelledby="comment-ca-marche" className={`${container} pt-24 pb-8`}>
+      <h2 id="comment-ca-marche" className={`${sectionTitle} mb-10`}>
         De votre demande au chargement
       </h2>
       {/* <ol> : une liste ordonnée, les lecteurs d'écran annoncent « 1 sur 3 » */}
       <ol className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-6">
         {STEPS.map((step, index) => (
-          <li key={step.title} className="border-t-[3px] border-gold-dark pt-5">
-            <p aria-hidden="true" className="font-heading text-[32px] font-bold text-gold-dark">
-              {String(index + 1).padStart(2, '0')}
+          <li key={step.title} className="border-l-4 border-signal pl-5">
+            <p aria-hidden="true" className="font-heading text-5xl leading-none font-semibold text-steel-400">
+              {index + 1}
             </p>
-            <p className="mt-1.5 mb-1 text-lg font-semibold">{step.title}</p>
+            <p className="mt-3 mb-1 text-lg font-semibold">{step.title}</p>
             <p className="text-muted">{step.text}</p>
           </li>
         ))}

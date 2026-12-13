@@ -72,6 +72,6 @@ export function orPlaceholder(value: string | null, placeholder: string): string
 export const NAV_LINKS = [
   { href: '/#activites', label: 'Activités' },
   { href: '/catalogue', label: 'Catalogue' },
-  { href: '/#realisations', label: 'Réalisations' },
+  { href: '/#realisations', label: 'Sur le terrain' },
   { href: '/contact', label: 'Contact' },
 ] as const;

@@ -7,7 +7,7 @@ import { container } from '@/components/ui/styles';
 // Coordonnées résumées ; le détail (carte, WhatsApp…) est sur /contact.
 export function SiteFooter() {
   return (
-    <footer className="bg-navy-900 text-on-navy">
+    <footer className="border-t-4 border-signal bg-steel-900 text-on-steel">
       <div className={`${container} grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-8 py-12`}>
         <div>
           <p className="mb-2 font-heading text-lg font-bold text-white">Steel Service Trading</p>
@@ -26,7 +26,7 @@ export function SiteFooter() {
           </address>
           <DemoNotice compact />
           <p className="mt-3 text-[15px]">
-            <Link href="/contact" className="underline hover:text-white">Toutes nos coordonnées →</Link>
+            <Link href="/contact" className="underline hover:text-white">Toutes nos coordonnées</Link>
           </p>
         </div>
 

@@ -1,4 +1,3 @@
-import { Eyebrow } from '@/components/ui/eyebrow';
 import { TemplateNotice } from './template-notice';
 
 // Gabarit commun des pages légales : colonne étroite (plus lisible pour un
@@ -16,15 +15,14 @@ export function LegalPage({
 }) {
   return (
     <main className="mx-auto w-full max-w-[760px] px-6 pt-14 pb-20">
-      <Eyebrow className="mb-2">Informations légales</Eyebrow>
-      <h1 className="font-heading text-[clamp(32px,4vw,44px)] leading-[1.1] font-bold text-navy">
+      <h1 className="font-heading text-[clamp(32px,4vw,44px)] leading-[1.1] font-bold text-steel">
         {title}
       </h1>
       <p className="mt-3 text-sm text-muted">Dernière mise à jour : {updatedAt}</p>
 
       <TemplateNotice />
 
-      <div className="text-ink [&_a]:font-medium [&_a]:text-gold-dark [&_a]:underline [&_a:hover]:no-underline [&_li]:mt-1.5 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6">
+      <div className="text-ink [&_a]:font-medium [&_a]:text-signal-dark [&_a]:underline [&_a:hover]:no-underline [&_li]:mt-1.5 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-6">
         {children}
       </div>
     </main>
@@ -41,7 +39,7 @@ export function LegalSection({
 }) {
   return (
     <section className="mt-10 border-t border-line pt-8">
-      <h2 className="font-heading text-2xl font-bold text-navy">{title}</h2>
+      <h2 className="font-heading text-2xl font-bold text-steel">{title}</h2>
       {children}
     </section>
   );

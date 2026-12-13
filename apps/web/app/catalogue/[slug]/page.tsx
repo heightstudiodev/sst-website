@@ -16,7 +16,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 
   return (
     <main className="mx-auto max-w-4xl p-6">
-      <h1 className="font-heading text-3xl font-bold text-navy">{category.name}</h1>
+      <h1 className="font-heading text-3xl font-bold text-steel">{category.name}</h1>
       {category.description && <p className="mt-2 text-muted">{category.description}</p>}
 
       <CategoryFilter categories={categories} activeSlug={category.slug} />

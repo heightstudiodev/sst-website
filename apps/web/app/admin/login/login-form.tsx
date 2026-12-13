@@ -11,7 +11,7 @@ export function LoginForm() {
   const [state, action, pending] = useActionState(login, initialState);
 
   const inputClass =
-    'mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 focus:border-navy focus:outline-none';
+    'mt-1 w-full rounded-sm border border-line bg-white px-3 py-2 focus:border-steel focus:outline-none';
 
   return (
     <form action={action} className="mt-6 flex flex-col gap-4">
@@ -30,7 +30,7 @@ export function LoginForm() {
 
       {/* role="alert" : un lecteur d'écran annonce l'erreur dès qu'elle apparaît */}
       {state.error && (
-        <p role="alert" className="rounded-lg border border-danger px-3 py-2 text-danger">
+        <p role="alert" className="rounded-sm border border-danger px-3 py-2 text-danger">
           {state.error}
         </p>
       )}

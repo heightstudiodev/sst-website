@@ -28,7 +28,7 @@ export function SiteHeader() {
         {/* Menu complet à partir de md (768 px) */}
         <nav aria-label="Navigation principale" className="hidden items-center gap-6 md:flex">
           {NAV_LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="font-medium text-ink hover:text-gold-dark">
+            <Link key={link.href} href={link.href} className="font-medium text-ink hover:text-signal-dark">
               {link.label}
             </Link>
           ))}

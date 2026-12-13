@@ -2,24 +2,25 @@
 
 /* Design tokens de la charte (docs/design/charte-graphique.md).
    Chaque --color-xxx crée les classes bg-xxx, text-xxx, border-xxx…
-   Règle : aucune couleur en dur dans les composants, seulement ces tokens. */
+   Règle : aucune couleur en dur dans les composants, seulement ces tokens.
+   Univers : acier brut et jaune de signalisation des engins de chantier. */
 @theme {
-  --color-navy: #0B2540;       /* accroche, bloc devis, textes forts */
-  --color-navy-900: #071A2E;   /* pied de page */
-  --color-navy-700: #163A5F;   /* fond des emplacements d'image sur marine */
-  --color-navy-400: #5B7590;   /* contour du bouton secondaire sur marine */
-  --color-gold: #C9A04E;       /* boutons principaux (texte navy), bordures d'accent */
-  --color-gold-light: #D8B46A; /* petits titres sur marine, cadre de la photo */
-  --color-gold-dark: #8A6420;  /* petits textes dorés et icônes sur clair (contraste AA) */
-  --color-ink: #0F1B2A;        /* texte principal */
-  --color-muted: #4A5868;      /* texte secondaire */
-  --color-bg: #F5F6F4;         /* fond de page */
-  --color-line: #E2E6EA;       /* bordures des cartes */
-  --color-on-navy: #C9D6E3;    /* texte secondaire sur marine */
-  --color-placeholder: #DCE4EC;/* fond des emplacements [PHOTO] */
-  --color-cream: #F4EEE1;      /* encart « groupe SST » */
+  --color-steel: #1F262D;       /* graphite : bandeaux, textes forts */
+  --color-steel-900: #14191E;   /* pied de page, fond de la photo d'accroche */
+  --color-steel-700: #2E3841;   /* emplacements d'image sur graphite */
+  --color-steel-400: #7C8A97;   /* contours sur graphite, détails discrets */
+  --color-signal: #F2B01E;      /* jaune de signalisation : boutons, filets, bandeau */
+  --color-signal-light: #F7C954;/* survol des boutons, accents sur graphite */
+  --color-signal-dark: #8A5A00; /* petits textes d'accent sur clair (contraste AA) */
+  --color-ink: #181D22;         /* texte principal */
+  --color-muted: #4E5963;       /* texte secondaire */
+  --color-bg: #ECEEF0;          /* fond de page : béton clair */
+  --color-line: #CDD3D9;        /* bordures des cartes */
+  --color-on-steel: #C5CDD5;    /* texte secondaire sur graphite */
+  --color-placeholder: #D5DBE0; /* fond des emplacements [PHOTO] */
+  --color-plate: #DFE3E7;       /* encart « groupe SST » */
 
-  /* Messages du formulaire (succès / erreur), hors maquette, contraste AA */
+  /* Messages du formulaire (succès / erreur), contraste AA */
   --color-success: #1E6B3A;
   --color-success-bg: #E8F3EC;
   --color-danger: #9B1C1C;
@@ -29,8 +30,8 @@
 /* « inline » : la valeur est une variable posée par next/font sur <html>,
    elle doit être lue au moment de l'utilisation, pas copiée au build. */
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif; /* texte */
-  --font-heading: var(--font-saira), sans-serif;         /* titres : font-heading */
+  --font-sans: var(--font-plex), system-ui, sans-serif;     /* texte */
+  --font-heading: var(--font-barlow), sans-serif;           /* titres : font-heading */
 }
 
 body {

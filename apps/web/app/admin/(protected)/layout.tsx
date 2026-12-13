@@ -27,7 +27,7 @@ async function AdminShell({ children }: { children: ReactNode }) {
           Connecté : <strong className="text-ink">{admin.email}</strong>
         </p>
         <form action={logout}>
-          <button type="submit" className="font-semibold text-navy underline hover:no-underline">
+          <button type="submit" className="font-semibold text-steel underline hover:no-underline">
             Se déconnecter
           </button>
         </form>

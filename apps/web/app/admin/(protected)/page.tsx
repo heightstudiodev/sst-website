@@ -19,7 +19,7 @@ async function Dashboard() {
     <section className="mt-8">
       <h1 className="font-heading text-3xl font-bold">Tableau de bord</h1>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <Link href="/admin/devis" className={`${card} p-6 hover:border-navy`}>
+        <Link href="/admin/devis" className={`${card} p-6 hover:border-steel`}>
           <h2 className="font-semibold">Demandes de devis</h2>
           <p className="mt-1 text-muted">Voir les demandes, ouvrir le détail et changer leur statut.</p>
         </Link>

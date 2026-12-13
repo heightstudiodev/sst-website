@@ -10,7 +10,7 @@ export function ProductList({ products }: { products: Product[] }) {
   return (
     <ul className="mt-4 grid gap-4 sm:grid-cols-2"> {/* 1 colonne sur mobile, 2 dès ~640px */}
       {products.map((product) => (
-        <li key={product.id} className="rounded-lg border border-line bg-white p-4 hover:border-gold">
+        <li key={product.id} className="rounded-sm border border-line bg-white p-4 hover:border-signal">
           <Link href={`/produits/${product.slug}`} className="block">
             <h3 className="font-semibold">{product.name}</h3>
             {product.description && <p className="text-sm text-muted">{product.description}</p>}
