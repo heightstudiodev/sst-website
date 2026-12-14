@@ -23,6 +23,35 @@ const securityHeaders = [
     : []),
 ];
 
+// Content-Security-Policy : la liste de ce que le navigateur a le droit de charger
+// et d'exécuter. Tout ce qui n'est pas listé est bloqué (default-src 'self').
+// Pourquoi 'unsafe-inline' et pas de nonce : docs/decisions/0003-csp-du-site.md.
+const isDev = process.env.NODE_ENV === "development";
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // Next écrit des <script> en ligne (données RSC) dans chaque page, y compris dans
+  // la partie prérendue : un nonce n'y serait pas. 'unsafe-eval' : en dev seulement
+  // (outils de débogage de React), JAMAIS en production.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // next/image et next/font posent des attributs style="..." dans le HTML
+  "style-src 'self' 'unsafe-inline'",
+  // data: = petites images encodées ; blob: = aperçu de la photo avant envoi (admin)
+  "img-src 'self' data: blob:",
+  // next/font auto-héberge les polices : elles viennent du site lui-même
+  "font-src 'self'",
+  // fetch du navigateur (navigation client, Server Actions) : vers le site uniquement
+  "connect-src 'self'",
+  // Pas de Flash / <object> / <embed>
+  "object-src 'none'",
+  // Empêche un <base href> injecté de détourner les liens relatifs
+  "base-uri 'self'",
+  // Les formulaires ne peuvent envoyer que vers le site
+  "form-action 'self'",
+  // Équivalent moderne de X-Frame-Options: DENY
+  "frame-ancestors 'none'",
+].join("; ");
+securityHeaders.push({ key: "Content-Security-Policy", value: contentSecurityPolicy });
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
