@@ -60,11 +60,21 @@ async function QuoteRequestList({ searchParams }: { searchParams: SearchParams }
       <h1 className="font-heading text-3xl font-bold">Demandes de devis</h1>
 
       <nav aria-label="Filtrer par statut" className="mt-6 flex flex-wrap gap-2">
-        <Link href={listHref(undefined, 1)} className={filterClass(!status)}>
+        {/* aria-current : un lecteur d'écran annonce quel filtre est actif */}
+        <Link
+          href={listHref(undefined, 1)}
+          className={filterClass(!status)}
+          aria-current={!status ? 'page' : undefined}
+        >
           Toutes
         </Link>
         {QUOTE_STATUSES.map((s) => (
-          <Link key={s} href={listHref(s, 1)} className={filterClass(status === s)}>
+          <Link
+            key={s}
+            href={listHref(s, 1)}
+            className={filterClass(status === s)}
+            aria-current={status === s ? 'page' : undefined}
+          >
             {QUOTE_STATUS_LABELS[s]}
           </Link>
         ))}
