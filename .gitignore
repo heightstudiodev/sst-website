@@ -156,5 +156,8 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
+# Images envoyées depuis l'admin (UPLOAD_DIR de l'API) : des données, pas du code
+uploads/
+
 # graphify (graphe de connaissances, généré localement)
 graphify-out/
