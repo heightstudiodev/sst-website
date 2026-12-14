@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { cache } from 'react';
 import { ProductImage } from '@/components/catalogue/product-image';
+import { API_READ_TIMEOUT_MS } from '@/lib/api-timeout';
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo';
 import { getCategoryImage } from '@/lib/category-images';
 
@@ -25,7 +26,11 @@ const getProduct = cache(async (slug: string): Promise<Product | null> => {
     throw new Error('API_URL manquante dans apps/web/.env.local');
   }
   // encodeURIComponent : le slug vient de l'URL, il ne doit pas changer le chemin appelé
-  const res = await fetch(`${apiUrl}/products/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+  // Délai dépassé : l'erreur remonte à error.tsx, qui affiche un message et « Réessayer »
+  const res = await fetch(`${apiUrl}/products/${encodeURIComponent(slug)}`, {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(API_READ_TIMEOUT_MS),
+  });
   if (res.status === 404) return null;           // produit introuvable → on gère plus bas
   if (!res.ok) throw new Error('Impossible de charger le produit'); // autre erreur → error.tsx
   return res.json();

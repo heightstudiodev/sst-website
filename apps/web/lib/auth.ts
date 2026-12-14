@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
+import { API_READ_TIMEOUT_MS } from './api-timeout';
 import { getSessionToken } from './session';
 
 export type Admin = { id: number; email: string };
@@ -19,6 +20,8 @@ export const getAdmin = cache(async (): Promise<Admin> => {
   const res = await fetch(`${apiUrl}/auth/me`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: 'no-store',
+    // Délai dépassé : l'erreur remonte à app/admin/error.tsx (pas de déconnexion)
+    signal: AbortSignal.timeout(API_READ_TIMEOUT_MS),
   });
 
   // 401 : jeton falsifié, expiré ou illisible → retour à la connexion

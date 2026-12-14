@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
-import { adminFetch } from '@/lib/admin-api';
+import { adminFetch, API_TIMEOUT_STATUS } from '@/lib/admin-api';
+import { API_TIMEOUT_MESSAGE } from '@/lib/api-timeout';
 import { isQuoteStatus } from '@/lib/quote-requests';
 
 // GET /admin/devis/export?status=NEW : télécharge les demandes en CSV.
@@ -14,9 +15,10 @@ export async function GET(request: NextRequest) {
 
   const res = await adminFetch(`/admin/quote-requests/export${query}`);
   if (!res.ok) {
-    console.error(`GET /admin/quote-requests/export a répondu ${res.status}`);
-    return new Response("L'export a échoué. Réessayez.", {
-      status: 502,
+    const timedOut = res.status === API_TIMEOUT_STATUS;
+    if (!timedOut) console.error(`GET /admin/quote-requests/export a répondu ${res.status}`);
+    return new Response(timedOut ? API_TIMEOUT_MESSAGE : "L'export a échoué. Réessayez.", {
+      status: timedOut ? API_TIMEOUT_STATUS : 502,
       headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
     });
   }

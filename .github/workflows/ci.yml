@@ -54,5 +54,6 @@ jobs:
       - run: npm ci
 
       - run: npm run lint -w apps/web
+      - run: npm test -w apps/web
       # Le build ne contacte pas l'API : API_URL n'est pas nécessaire ici.
       - run: npm run build -w apps/web

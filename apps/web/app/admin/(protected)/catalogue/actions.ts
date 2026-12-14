@@ -5,7 +5,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { adminFetch } from '@/lib/admin-api';
+import { adminFetch, API_TIMEOUT_STATUS } from '@/lib/admin-api';
+import { API_TIMEOUT_MESSAGE } from '@/lib/api-timeout';
 import {
   DESCRIPTION_MAX,
   IMAGE_TYPES,
@@ -90,6 +91,7 @@ async function apiErrorMessage(res: Response): Promise<string> {
   if (res.status === 409) return 'Ce slug est déjà utilisé par un autre produit.';
   if (res.status === 404) return "Ce produit n'existe plus.";
   if (res.status === 413) return 'Image trop lourde (5 Mo maximum).';
+  if (res.status === API_TIMEOUT_STATUS) return API_TIMEOUT_MESSAGE;
   if (res.status === 400) {
     // Nos messages métier (catégorie inconnue, format d'image…) sont une chaîne en français ;
     // ceux de class-validator, un tableau en anglais : on les remplace par un message générique.
