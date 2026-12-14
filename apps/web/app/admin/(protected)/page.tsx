@@ -23,10 +23,10 @@ async function Dashboard() {
           <h2 className="font-semibold">Demandes de devis</h2>
           <p className="mt-1 text-muted">Voir les demandes, ouvrir le détail et changer leur statut.</p>
         </Link>
-        <div className={`${card} p-6`}>
+        <Link href="/admin/catalogue" className={`${card} p-6 hover:border-steel`}>
           <h2 className="font-semibold">Catalogue</h2>
-          <p className="mt-1 text-muted">Bientôt : gestion des produits (SST-28).</p>
-        </div>
+          <p className="mt-1 text-muted">Ajouter, modifier, cacher des produits et gérer leurs photos.</p>
+        </Link>
       </div>
     </section>
   );
