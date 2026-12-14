@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { setupApp } from './setup-app.js';
@@ -9,6 +10,9 @@ import { UPLOADS_URL_PREFIX, getUploadDir } from './products/upload-dir.js';
 async function bootstrap() {
   // NestExpressApplication : donne accès à useStaticAssets (servir des fichiers)
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  // En-têtes de sécurité HTTP (CSP, nosniff, anti-clickjacking…) sur toutes les réponses.
+  // Placé avant tout le reste pour couvrir aussi /uploads et /docs.
+  app.use(helmet());
   setupApp(app); // même configuration que dans les tests e2e
 
   // Images des produits : le dossier est créé s'il manque, puis servi en lecture seule.
