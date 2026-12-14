@@ -65,6 +65,13 @@ describe('/admin/quote-requests (e2e)', () => {
         .set('Authorization', 'Bearer nimportequoi')
         .expect(401);
     });
+    it('GET /admin/quote-requests/export', async () => {
+      await http().get('/admin/quote-requests/export').expect(401);
+      await http()
+        .get('/admin/quote-requests/export')
+        .set('Authorization', 'Bearer nimportequoi')
+        .expect(401);
+    });
     it('et la base n’est jamais interrogée', async () => {
       await http().get('/admin/quote-requests').expect(401);
       expect(prisma.quoteRequest.findMany).not.toHaveBeenCalled();
@@ -132,6 +139,47 @@ describe('/admin/quote-requests (e2e)', () => {
         .send({ status: 'DONE', email: 'pirate@example.com' })
         .expect(400);
       expect(prisma.quoteRequest.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('GET /admin/quote-requests/export', () => {
+    it('n’est PAS lue comme un id (route déclarée avant /:id)', async () => {
+      // Si /:id passait en premier, ParseIntPipe répondrait 400 sur « export »
+      await http().get('/admin/quote-requests/export').set(auth).expect(200);
+      expect(prisma.quoteRequest.findUnique).not.toHaveBeenCalled();
+    });
+
+    it('renvoie un CSV avec le BOM et les bons en-têtes', async () => {
+      const res = await http()
+        .get('/admin/quote-requests/export')
+        .set(auth)
+        .buffer(true)
+        .parse((response, callback) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => callback(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+
+      const body = (res.body as Buffer).toString('utf-8');
+      expect(body.startsWith('\uFEFF"Numéro";"Date"')).toBe(true);
+      expect(res.headers['content-type']).toBe('text/csv; charset=utf-8');
+      expect(res.headers['content-disposition']).toMatch(
+        /^attachment; filename="demandes-devis-\d{4}-\d{2}-\d{2}\.csv"$/,
+      );
+      expect(res.headers['cache-control']).toBe('no-store');
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+    });
+
+    it('applique le filtre de statut', async () => {
+      await http().get('/admin/quote-requests/export?status=NEW').set(auth).expect(200);
+      expect(prisma.quoteRequest.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { status: 'NEW' } }),
+      );
+    });
+
+    it.each(['?status=HACKED', '?page=2'])('refuse un paramètre invalide (400) : %s', async (q) => {
+      await http().get(`/admin/quote-requests/export${q}`).set(auth).expect(400);
     });
   });
 });
