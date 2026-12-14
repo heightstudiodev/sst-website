@@ -200,11 +200,16 @@ export class AdminProductsService {
     });
     if (!current) throw notFound(id);
 
-    const product = await this.prisma.product.update({
-      where: { id },
-      data: { imageUrl: null },
-      select: PRODUCT_SELECT,
-    });
+    let product;
+    try {
+      product = await this.prisma.product.update({
+        where: { id },
+        data: { imageUrl: null },
+        select: PRODUCT_SELECT,
+      });
+    } catch (error) {
+      throw translatePrismaError(error, id); // supprimé entre-temps : 404, pas 500
+    }
     await this.deleteImageFile(current.imageUrl);
     return product;
   }
