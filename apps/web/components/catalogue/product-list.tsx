@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Product } from '@/lib/categories';
 import { ProductImage } from './product-image';
+import { getCategoryImage } from '@/lib/category-images';
 
 // Grille : 1 colonne sur mobile, 2 dès 640 px, dans un conteneur de 896 px max (max-w-4xl).
 // sizes le dit au navigateur pour qu'il télécharge la bonne taille d'image.
@@ -8,7 +9,13 @@ export const PRODUCT_GRID = 'mt-4 grid gap-4 sm:grid-cols-2';
 export const PRODUCT_CARD_SIZES = '(min-width: 928px) 432px, (min-width: 640px) 46vw, 92vw';
 
 // La grille de produits, partagée par /catalogue et /catalogue/[slug]
-export function ProductList({ products }: { products: Product[] }) {
+export function ProductList({
+  products,
+  categorySlug,
+}: {
+  products: Product[];
+  categorySlug: string; // sert à retrouver la photo de la catégorie
+}) {
   if (products.length === 0) {
     return <p className="mt-4 text-sm text-muted">Aucun produit pour le moment.</p>;
   }
@@ -21,7 +28,12 @@ export function ProductList({ products }: { products: Product[] }) {
           className="overflow-hidden rounded-sm border border-line bg-white hover:border-signal"
         >
           <Link href={`/produits/${product.slug}`} className="block">
-            <ProductImage name={product.name} imageUrl={product.imageUrl} sizes={PRODUCT_CARD_SIZES} />
+            <ProductImage
+              name={product.name}
+              imageUrl={product.imageUrl}
+              fallback={getCategoryImage(categorySlug)}
+              sizes={PRODUCT_CARD_SIZES}
+            />
             <div className="p-4">
               <h3 className="font-semibold">{product.name}</h3>
               {product.description && <p className="text-sm text-muted">{product.description}</p>}

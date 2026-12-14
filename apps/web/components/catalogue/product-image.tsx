@@ -1,19 +1,23 @@
-import Image from 'next/image';
+import Image, { type StaticImageData } from 'next/image';
 
 // Seuls les chemins produits par l'API sont acceptés (voir next.config.ts) :
 // une autre valeur ferait planter next/image, on affiche alors le bloc par défaut.
 const UPLOAD_PATH = /^\/uploads\/[A-Za-z0-9-]+\.webp$/;
 
 // Photo d'un produit, dans un cadre 4/3 fixe : la page ne « saute » pas pendant
-// le chargement. Sans photo : bloc gris de même taille avec un pictogramme.
+// le chargement. Ordre : photo envoyée par l'admin, sinon photo de sa catégorie
+// (fallback), sinon bloc gris de même taille avec un pictogramme.
 export function ProductImage({
   name,
   imageUrl,
+  fallback,
   sizes,
   preload = false,
 }: {
   name: string;
   imageUrl?: string | null;
+  // Photo de la catégorie, utilisée quand le produit n'a pas la sienne
+  fallback?: StaticImageData;
   sizes: string;
   // Next 16 : « preload » remplace « priority » (déprécié). À réserver à la plus
   // grande image visible au chargement (LCP), une seule par page.
@@ -21,9 +25,9 @@ export function ProductImage({
 }) {
   return (
     <div className="relative aspect-[4/3] w-full overflow-hidden bg-placeholder">
-      {imageUrl && UPLOAD_PATH.test(imageUrl) ? (
+      {(imageUrl && UPLOAD_PATH.test(imageUrl)) || fallback ? (
         <Image
-          src={imageUrl}
+          src={imageUrl && UPLOAD_PATH.test(imageUrl) ? imageUrl : fallback!}
           alt={name}
           fill
           sizes={sizes}
