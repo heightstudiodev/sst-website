@@ -1,5 +1,73 @@
 # Sécurité
 
+## Revue SST-50 : upload des photos (SST-28) et export CSV (SST-29)
+
+Revue du code du 2026-12-14. **Aucune faille avérée** : rien n'a été corrigé, des
+tests ont été ajoutés pour prouver chaque point (`test(api): SST-50 …`).
+Fichiers lus : `apps/api/src/products/` (contrôleur, service, DTO), `apps/api/src/main.ts`,
+`apps/api/src/setup-app.ts`, `apps/api/src/quote-requests/` (contrôleur admin, service,
+`csv.ts`), et côté web `app/admin/(protected)/catalogue/actions.ts`,
+`app/admin/(protected)/devis/export/route.ts`, `next.config.ts`, `proxy.ts`.
+
+### a. Upload (`PUT /admin/products/:id/image`)
+
+| Point | Preuve |
+| --- | --- |
+| Type lu dans le contenu, liste blanche JPEG/PNG/WebP, SVG refusé | `admin-products.service.ts` l. 28 (`ALLOWED_IMAGE_TYPES`) et l. 148-151 (`fileTypeFromBuffer`). Tests : « refuse un SVG », « fichier texte renommé en .jpg » (service), « SVG déguisé en .jpg » (e2e). |
+| Taille maximale côté serveur | `admin-products.controller.ts` l. 66 (`limits: { fileSize: MAX_IMAGE_BYTES, files: 1 }`, multer coupe à 5 Mo → 413), revérifiée dans `setImage` l. 143. Tests 413 (service et e2e). Le contrôle du formulaire (`actions.ts` l. 167) n'est qu'un confort. |
+| Nom régénéré en UUID | `setImage` l. 174 (`randomUUID()`). Test e2e « ignore le nom envoyé (../../evil.png) ». |
+| Ré-encodage par sharp | `setImage` l. 157-161 : WebP, 1600 px max, métadonnées retirées, `limitInputPixels` 40 Mpx (l. 31) contre les bombes de décompression. |
+| Dossier servi en lecture seule | `main.ts` l. 22-33 : `useStaticAssets` (GET/HEAD seulement), `index: false`, `dotfiles: 'deny'`, `nosniff`. Vérifié avec curl sur l'API locale : `POST` et `PUT /uploads/x.webp` → 404, `/uploads/` → 404, `/uploads/.env` → 404. |
+| Pas de traversée de chemin | Écriture : nom généré par l'API. Suppression : `deleteImageFile` l. 219-229 (nom lu en base, `basename`, puis regex `GENERATED_FILENAME` l. 33). Test « ne supprime jamais un fichier dont le nom n'a pas été généré par l'API » (`/uploads/../secret.txt`). Lecture : curl `/uploads/..%2f..%2fpackage.json`, `/uploads/../package.json`, `/uploads/%2e%2e/%2e%2e/package.json`, `/uploads/..%5c..%5cpackage.json` → 404. Le rewrite Next `/uploads/:file` n'accepte qu'un segment (`next.config.ts` l. 68). |
+| Ancien fichier supprimé au remplacement | `setImage` l. 191, après la mise à jour de la base. Fichier neuf supprimé si la base échoue (l. 186). Test « supprime l'ancienne image après le remplacement ». |
+
+### b. Routes admin protégées
+
+`@UseGuards(JwtAuthGuard)` est posé sur la **classe** : `admin-products.controller.ts` l. 28 et
+`admin-quote-requests.controller.ts` l. 23. Une route ajoutée plus tard est donc protégée
+d'office. Le guard passe avant l'intercepteur multer : sans jeton, le fichier n'est pas lu.
+Tests e2e : 401 sans jeton **et** avec un faux jeton sur les 6 routes produits et les
+4 routes devis (export compris), base jamais interrogée. Nouveau test : une vraie image
+envoyée sans jeton → 401, aucun fichier écrit.
+
+### c. Pas de champ en trop
+
+`setup-app.ts` l. 53-59 : `ValidationPipe` global avec `whitelist` + `forbidNonWhitelisted`.
+Il s'applique aussi aux paramètres d'URL (`@Query()`). Aucun `create(req.body)` : le service
+recopie les champs un par un (`create` l. 97-103, `update` l. 125-131) ; `imageUrl` n'est
+pas dans le DTO (`create-product.dto.ts` l. 33). Les devis passent `data: dto`
+(`quote-requests.service.ts`), mais seulement après validation et retrait du honeypot.
+Tests : `imageUrl` / `id` en POST, `imageUrl` en PATCH, `email` au changement de statut,
+`status` dans un devis public, `?isVisible=` sur la liste des produits, `?page=` à
+l'export → tous 400.
+
+### d. Export CSV (`GET /admin/quote-requests/export`)
+
+| Point | Preuve |
+| --- | --- |
+| Formules neutralisées (`=` `+` `-` `@` tabulation, retour chariot) | `csv.ts` l. 10 (`FORMULA_START`) et l. 18-20 (`neutralizeFormula`, apostrophe devant). Exception : un vrai numéro de téléphone (l. 16, `PHONE_LIKE` : chiffres et ponctuation seulement, donc aucune fonction appelable). Tests `csv.spec.ts` et nouveau test e2e sur une demande piégée. |
+| Guillemets et sauts de ligne échappés | `cell` l. 24-26 : chaque champ entre guillemets, guillemets doublés. Tests `csv.spec.ts` et e2e. |
+| En-têtes | `admin-quote-requests.controller.ts` l. 36-43 : `text/csv; charset=utf-8`, `attachment; filename="demandes-devis-AAAA-MM-JJ.csv"` (nom fabriqué par le serveur), `no-store`, `nosniff`. Relayés par `app/admin/(protected)/devis/export/route.ts`. Test e2e. |
+| Rien de plus que nécessaire | `exportCsv` l. 113-145 : 10 colonnes utiles au traitement (pas de `productId`, `updatedAt` ni champ interne), 5 000 lignes maximum (l. 40). Nouveau test e2e sur la liste des colonnes lues en base. |
+
+### e. Limites
+
+- JSON : 100 ko par défaut (Express), test e2e → 413.
+- Upload : 1 fichier, champ `image` seulement, 5 Mo (tests e2e : 2 fichiers → 400, autre champ → 400).
+- Côté web : `bodySizeLimit: '6mb'` des Server Actions (`next.config.ts` l. 79).
+- Disque : une seule image par produit, l'ancienne est supprimée. Il n'y a pas de route
+  de suppression de produit. L'espace utilisé est donc borné par le nombre de produits
+  × une image WebP de 1600 px.
+
+### Douteux mais non exploitable (rien changé)
+
+| Constat | Risque | Pourquoi rien n'est changé |
+| --- | --- | --- |
+| Deux remplacements **simultanés** de la photo d'un même produit laissent un fichier orphelin (les deux lisent la même ancienne image, une seule nouvelle reste en base). | Faible | Il faut un admin connecté qui envoie des requêtes en parallèle exprès. Un nettoyage (fichiers absents de la base) pourra être ajouté au back-office. |
+| Multer ne limite pas le nombre ni la taille des champs **texte** d'une requête multipart (`fields`, `parts`, `fieldSize` : 1 Mo par champ par défaut). | Faible | Le guard passe avant multer : seul un admin connecté peut envoyer ce corps. Durcissement possible : `limits: { fields: 0 }`. |
+| Les caractères « pleine largeur » (`＝`, `＋`, `－`, `＠`) et le saut de ligne en début de cellule ne sont pas dans `FORMULA_START`. | Faible | Les champs texte des devis sont « trimés » (`create-quote-request.dto.ts` l. 32, 38, 55), donc aucun saut de ligne en tête. Pour le `＝` pleine largeur, je n'ai pas trouvé de démonstration d'exécution dans un CSV ouvert normalement (non vérifié sur un vrai Excel). Facile à ajouter à la regex si besoin. |
+| L'export est un GET : un autre site peut faire **télécharger** le fichier à un admin connecté (cookie `SameSite=Lax` envoyé lors d'une navigation). | Très faible | Le fichier arrive sur le poste de l'admin : l'autre site ne peut pas le lire (même origine requise). |
+
 ## En-têtes de sécurité
 
 ### Site Next.js (`apps/web`)
