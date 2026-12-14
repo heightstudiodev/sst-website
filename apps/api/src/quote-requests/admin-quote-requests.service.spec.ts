@@ -2,7 +2,11 @@ import { NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
-import { AdminQuoteRequestsService } from './admin-quote-requests.service.js';
+import {
+  AdminQuoteRequestsService,
+  MAX_EXPORT_ROWS,
+  formatParisDateTime,
+} from './admin-quote-requests.service.js';
 
 describe('AdminQuoteRequestsService', () => {
   const prisma = {
@@ -111,6 +115,59 @@ describe('AdminQuoteRequestsService', () => {
       prisma.quoteRequest.update.mockRejectedValue(new Error('connexion perdue'));
 
       await expect(service.updateStatus(5, 'DONE')).rejects.toThrow('connexion perdue');
+    });
+  });
+
+  describe('exportCsv', () => {
+    const row = {
+      id: 12,
+      createdAt: new Date('2026-07-14T08:05:00Z'), // 10:05 à Paris (heure d'été)
+      status: 'IN_PROGRESS',
+      name: 'Jean Dupont',
+      company: null,
+      email: 'jean@example.com',
+      phone: '+33 6 12 34 56 78',
+      product: { name: 'Tôle laminée' },
+      message: '=1+1\nmerci',
+      gdprConsent: true,
+    };
+
+    it('transmet le filtre, trie du plus récent au plus ancien et plafonne', async () => {
+      prisma.quoteRequest.findMany.mockResolvedValue([]);
+
+      await service.exportCsv('NEW');
+
+      expect(prisma.quoteRequest.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { status: 'NEW' },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: MAX_EXPORT_ROWS,
+        }),
+      );
+      expect(MAX_EXPORT_ROWS).toBe(5000);
+    });
+
+    it('sans filtre : toutes les demandes', async () => {
+      prisma.quoteRequest.findMany.mockResolvedValue([]);
+      await service.exportCsv();
+      expect(prisma.quoteRequest.findMany.mock.calls[0][0].where).toEqual({});
+    });
+
+    it('produit l’en-tête et une ligne par demande, en français', async () => {
+      prisma.quoteRequest.findMany.mockResolvedValue([row]);
+
+      const lines = (await service.exportCsv()).replace('\uFEFF', '').split('\r\n');
+
+      expect(lines[0]).toBe(
+        '"Numéro";"Date";"Statut";"Nom";"Société";"Email";"Téléphone";"Produit";"Message";"Consentement RGPD"',
+      );
+      expect(lines[1]).toBe(
+        '"12";"2026-07-14 10:05";"En cours";"Jean Dupont";"";"jean@example.com";"+33 6 12 34 56 78";"Tôle laminée";"\'=1+1\nmerci";"Oui"',
+      );
+    });
+
+    it('date à l’heure de Paris, en hiver aussi', () => {
+      expect(formatParisDateTime(new Date('2026-01-05T23:30:00Z'))).toBe('2026-01-06 00:30');
     });
   });
 });

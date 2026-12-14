@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { card } from '@/components/ui/styles';
+import { card, secondaryButtonOnLight } from '@/components/ui/styles';
 import { adminFetch } from '@/lib/admin-api';
 import {
   QUOTE_STATUSES,
@@ -70,10 +70,20 @@ async function QuoteRequestList({ searchParams }: { searchParams: SearchParams }
         ))}
       </nav>
 
-      <p className="mt-4 text-muted">
-        {total} demande{total > 1 ? 's' : ''}
-        {status ? ` « ${QUOTE_STATUS_LABELS[status]} »` : ''}
-      </p>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted">
+          {total} demande{total > 1 ? 's' : ''}
+          {status ? ` « ${QUOTE_STATUS_LABELS[status]} »` : ''}
+        </p>
+        {/* <a> simple, PAS <Link> : Link précharge sa cible, ce qui lancerait l'export
+            (et un téléchargement) au simple affichage de la page. */}
+        <a
+          href={status ? `/admin/devis/export?status=${status}` : '/admin/devis/export'}
+          className={secondaryButtonOnLight}
+        >
+          Exporter en CSV{status ? ` (« ${QUOTE_STATUS_LABELS[status]} »)` : ' (toutes)'}
+        </a>
+      </div>
 
       {items.length === 0 ? (
         <p className={`${card} mt-4 p-6 text-muted`}>Aucune demande pour le moment.</p>
