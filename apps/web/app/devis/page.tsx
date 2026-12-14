@@ -5,6 +5,10 @@ import { QuoteForm } from './quote-form';
 
 export const metadata: Metadata = {
   title: 'Demande de devis — SST',
+  description:
+    "Demandez un devis gratuit à Steel Service Trading : ferraille, tôles et bobines d'acier. Réponse rapide.",
+  // Sans ?productId : toutes les variantes de la page pointent vers la même adresse
+  alternates: { canonical: '/devis' },
 };
 
 // Plus grande valeur d'une colonne Int de PostgreSQL : même limite que l'API

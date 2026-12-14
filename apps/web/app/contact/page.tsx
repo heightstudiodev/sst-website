@@ -7,6 +7,7 @@ import { SITE_CONTACT, mailtoHref, mapsHref, orPlaceholder, phoneHref } from '@/
 
 // Page statique : les coordonnées viennent de lib/site.ts, Next la génère au build.
 export const metadata: Metadata = {
+  alternates: { canonical: '/contact' }, // adresse officielle de la page (évite les doublons)
   title: 'Contact — SST',
   description:
     'Adresse, téléphone, email et WhatsApp de Steel Service Trading (SST), négociant en acier au Maroc.',
