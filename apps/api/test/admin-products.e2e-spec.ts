@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Test } from '@nestjs/testing';
@@ -221,6 +221,87 @@ describe('/admin/products (e2e)', () => {
 
     it('400 sans fichier', async () => {
       await http().put('/admin/products/3/image').set(auth()).expect(400);
+    });
+  });
+
+  // SST-50 : revue de sécurité de l'upload. Chaque test prouve un point de la revue.
+  describe('revue SST-50', () => {
+    let png: Buffer;
+    beforeAll(async () => {
+      png = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#000' } })
+        .png()
+        .toBuffer();
+    });
+    beforeEach(async () => {
+      for (const f of await readdir(uploadDir)) await rm(join(uploadDir, f));
+    });
+
+    it('sans jeton, une vraie image est refusée (401) et rien n’est écrit', async () => {
+      await http().put('/admin/products/3/image').attach('image', png, 'photo.png').expect(401);
+      expect(await readdir(uploadDir)).toEqual([]);
+      expect(prisma.product.findUnique).not.toHaveBeenCalled();
+    });
+
+    it('ignore le nom envoyé (« ../../evil.png ») : le fichier reçoit un UUID, dans le dossier', async () => {
+      prisma.product.findUnique.mockResolvedValue({ imageUrl: null });
+      prisma.product.update.mockImplementation(({ data }) => Promise.resolve({ id: 3, ...data }));
+
+      await http()
+        .put('/admin/products/3/image')
+        .set(auth())
+        .attach('image', png, '../../evil.png')
+        .expect(200);
+
+      const files = await readdir(uploadDir);
+      expect(files).toHaveLength(1);
+      expect(files[0]).toMatch(/^[0-9a-f-]{36}\.webp$/);
+    });
+
+    it('refuse deux fichiers dans la même requête (400), sans rien écrire', async () => {
+      await http()
+        .put('/admin/products/3/image')
+        .set(auth())
+        .attach('image', png, 'a.png')
+        .attach('image', png, 'b.png')
+        .expect(400);
+      expect(await readdir(uploadDir)).toEqual([]);
+      expect(prisma.product.update).not.toHaveBeenCalled();
+    });
+
+    it('refuse un fichier envoyé sous un autre nom de champ (400)', async () => {
+      await http()
+        .put('/admin/products/3/image')
+        .set(auth())
+        .attach('avatar', png, 'photo.png')
+        .expect(400);
+      expect(await readdir(uploadDir)).toEqual([]);
+    });
+
+    it('PATCH : 400 si imageUrl est envoyé (seule la route d’upload la modifie)', async () => {
+      await http()
+        .patch('/admin/products/3')
+        .set(auth())
+        .send({ imageUrl: '/uploads/../../.env' })
+        .expect(400);
+      expect(prisma.product.update).not.toHaveBeenCalled();
+    });
+
+    it('GET : 400 sur un paramètre d’URL inconnu (liste blanche des query aussi)', async () => {
+      await http().get('/admin/products?isVisible=true').set(auth()).expect(400);
+      expect(prisma.product.findMany).not.toHaveBeenCalled();
+    });
+
+    it('GET : 400 si limit dépasse 100 (pas de liste géante)', async () => {
+      await http().get('/admin/products?limit=101').set(auth()).expect(400);
+    });
+
+    it('413 sur un corps JSON de plus de 100 ko (limite par défaut d’Express)', async () => {
+      await http()
+        .post('/admin/products')
+        .set(auth())
+        .send({ ...valid, description: 'x'.repeat(200 * 1024) })
+        .expect(413);
+      expect(prisma.product.create).not.toHaveBeenCalled();
     });
   });
 });
