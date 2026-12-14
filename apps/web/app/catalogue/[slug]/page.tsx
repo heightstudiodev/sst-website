@@ -44,7 +44,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       <CategoryFilter categories={categories} activeSlug={category.slug} />
       {/* Titres dans l'ordre (h1 → h2 → h3) : les cartes produits sont des h3 */}
       <h2 className="sr-only">Produits</h2>
-      <ProductList products={category.products} />
+      <ProductList products={category.products} categorySlug={category.slug} />
     </main>
   );
 }

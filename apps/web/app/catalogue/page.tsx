@@ -37,7 +37,7 @@ export default async function CataloguePage() {
           {category.description && (                  // affiche seulement s'il y a une description
             <p className="text-muted">{category.description}</p>
           )}
-          <ProductList products={category.products} />
+          <ProductList products={category.products} categorySlug={category.slug} />
         </section>
       ))}
     </main>

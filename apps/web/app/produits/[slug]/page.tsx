@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { cache } from 'react';
 import { ProductImage } from '@/components/catalogue/product-image';
 import { DEFAULT_OPEN_GRAPH } from '@/lib/seo';
+import { getCategoryImage } from '@/lib/category-images';
 
 // La forme des données renvoyées par GET /products/:slug
 type Product = {
@@ -79,6 +80,7 @@ export default async function ProductPage({
         <ProductImage
           name={product.name}
           imageUrl={product.imageUrl}
+          fallback={getCategoryImage(product.category.slug)}
           sizes="(min-width: 816px) 720px, 92vw"
           preload
         />
