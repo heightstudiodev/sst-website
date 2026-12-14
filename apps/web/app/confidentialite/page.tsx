@@ -7,6 +7,7 @@ import { LEGAL_INFO, LEGAL_CONTACT, orPlaceholder } from '@/lib/site';
 // Durée de conservation et données non conservées :
 // docs/decisions/0001-conservation-demandes-devis.md
 export const metadata: Metadata = {
+  alternates: { canonical: '/confidentialite' }, // adresse officielle de la page (évite les doublons)
   title: 'Politique de confidentialité — SST',
   description:
     'Données collectées par le formulaire de devis de SST, finalité, destinataires, durée de conservation et vos droits.',

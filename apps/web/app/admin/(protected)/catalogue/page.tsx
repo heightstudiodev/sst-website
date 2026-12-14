@@ -84,6 +84,7 @@ async function ProductTable({ searchParams }: { searchParams: SearchParams }) {
             key={f.label}
             href={listHref({ ...filters, visible: f.value }, 1)}
             className={filterClass(filters.visible === f.value)}
+            aria-current={filters.visible === f.value ? 'page' : undefined}
           >
             {f.label}
           </Link>
@@ -94,6 +95,7 @@ async function ProductTable({ searchParams }: { searchParams: SearchParams }) {
         <Link
           href={listHref({ ...filters, categoryId: undefined }, 1)}
           className={filterClass(!filters.categoryId)}
+          aria-current={!filters.categoryId ? 'page' : undefined}
         >
           Toutes les catégories
         </Link>
@@ -102,6 +104,7 @@ async function ProductTable({ searchParams }: { searchParams: SearchParams }) {
             key={c.id}
             href={listHref({ ...filters, categoryId: c.id }, 1)}
             className={filterClass(filters.categoryId === c.id)}
+            aria-current={filters.categoryId === c.id ? 'page' : undefined}
           >
             {c.name}
           </Link>

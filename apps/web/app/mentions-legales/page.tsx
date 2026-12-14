@@ -5,6 +5,7 @@ import { LEGAL_INFO, LEGAL_CONTACT, orPlaceholder } from '@/lib/site';
 
 // Page statique : aucune donnée externe, Next la génère une fois au build.
 export const metadata: Metadata = {
+  alternates: { canonical: '/mentions-legales' }, // adresse officielle de la page (évite les doublons)
   title: 'Mentions légales — SST',
   description:
     "Éditeur, directeur de publication et hébergeur du site de Steel Service Trading (SST).",

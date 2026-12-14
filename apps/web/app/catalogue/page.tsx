@@ -1,7 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CategoryFilter } from '@/components/catalogue/category-filter';
 import { ProductList } from '@/components/catalogue/product-list';
 import { getCategories } from '@/lib/categories';
+
+export const metadata: Metadata = {
+  title: 'Catalogue — SST',
+  description:
+    "Catalogue de Steel Service Trading : ferraille recyclée, tôles et bobines d'acier, classées par catégorie.",
+  alternates: { canonical: '/catalogue' },
+};
 
 // La page : un composant ASYNC, possible car il tourne sur le serveur.
 // Pendant le chargement, Next affiche loading.tsx ; en cas d'erreur, error.tsx.

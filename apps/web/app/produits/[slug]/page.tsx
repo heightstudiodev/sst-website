@@ -1,6 +1,9 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { cache } from 'react';
 import { ProductImage } from '@/components/catalogue/product-image';
+import { DEFAULT_OPEN_GRAPH } from '@/lib/seo';
 
 // La forme des données renvoyées par GET /products/:slug
 type Product = {
@@ -12,16 +15,48 @@ type Product = {
   category: { name: string; slug: string };
 };
 
-// Appelle l'API ; renvoie null si le produit n'existe pas
-async function getProduct(slug: string): Promise<Product | null> {
+// Appelle l'API ; renvoie null si le produit n'existe pas.
+// cache() : appelée par generateMetadata ET par la page pendant la même requête,
+// elle ne contacte l'API qu'une fois.
+const getProduct = cache(async (slug: string): Promise<Product | null> => {
   const apiUrl = process.env.API_URL;
   if (!apiUrl) {
     throw new Error('API_URL manquante dans apps/web/.env.local');
   }
-  const res = await fetch(`${apiUrl}/products/${slug}`, { cache: 'no-store' });
+  // encodeURIComponent : le slug vient de l'URL, il ne doit pas changer le chemin appelé
+  const res = await fetch(`${apiUrl}/products/${encodeURIComponent(slug)}`, { cache: 'no-store' });
   if (res.status === 404) return null;           // produit introuvable → on gère plus bas
   if (!res.ok) throw new Error('Impossible de charger le produit'); // autre erreur → error.tsx
   return res.json();
+});
+
+// Titre et description propres à chaque produit (référencement, partage).
+// Avec cacheComponents, ils sont calculés à la requête, comme la page elle-même.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProduct(slug);
+  if (!product) return { title: 'Produit introuvable — SST' };
+
+  const title = `${product.name} — SST`;
+  const description =
+    product.description?.slice(0, 160) ??
+    `${product.name} (${product.category.name}) : demandez un devis à Steel Service Trading.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/produits/${product.slug}` },
+    openGraph: {
+      ...DEFAULT_OPEN_GRAPH,
+      title,
+      description,
+      // Photo du produit si elle existe ; sinon l'image du site
+      ...(product.imageUrl ? { images: [{ url: product.imageUrl, alt: product.name }] } : {}),
+    },
+  };
 }
 
 // params : Next.js y met la partie variable de l'URL.
