@@ -39,9 +39,9 @@ async function EditProduct({ params, searchParams }: { params: Params; searchPar
   if (!res.ok) throw new Error(`GET /admin/products/${id} a répondu ${res.status}`);
   const product = (await res.json()) as AdminProduct;
 
-  // L'image est servie par l'API : adresse complète calculée ici, côté serveur.
-  // Le site public la chargera via next/image (SST-17).
-  const imageSrc = product.imageUrl ? `${process.env.API_URL}${product.imageUrl}` : null;
+  // /uploads/... est relayé à l'API par le site (rewrite de next.config.ts) :
+  // l'adresse de l'API n'est jamais donnée au navigateur.
+  const imageSrc = product.imageUrl;
 
   return (
     <section className="mt-8">

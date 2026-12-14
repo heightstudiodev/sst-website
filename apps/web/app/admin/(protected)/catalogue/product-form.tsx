@@ -201,8 +201,8 @@ function ImageSection({ productId, imageSrc }: { productId: number; imageSrc: st
 
       <div className="mt-3 flex aspect-[4/3] w-full max-w-sm items-center justify-center overflow-hidden rounded-sm border border-line bg-placeholder">
         {shown ? (
-          // <img> simple : aperçu admin (blob: local ou image de l'API), pas d'optimisation
-          // utile ici. Le site public passera par next/image (SST-17).
+          // <img> simple : l'aperçu local est une URL blob:, que next/image ne sait pas
+          // optimiser. Le site public, lui, passe par next/image (ProductImage).
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={shown}

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { ProductImage } from '@/components/catalogue/product-image';
 
 // La forme des données renvoyées par GET /products/:slug
 type Product = {
@@ -37,7 +38,17 @@ export default async function ProductPage({
 
   return (
     <main className="mx-auto max-w-3xl p-6">
-      <p className="text-sm text-muted">{product.category.name}</p>
+      {/* Plus grande image visible au chargement (LCP) : préchargée.
+          Largeur : 768 px max (max-w-3xl moins les marges), toute la largeur sur mobile. */}
+      <div className="overflow-hidden rounded-sm border border-line">
+        <ProductImage
+          name={product.name}
+          imageUrl={product.imageUrl}
+          sizes="(min-width: 816px) 720px, 92vw"
+          preload
+        />
+      </div>
+      <p className="mt-6 text-sm text-muted">{product.category.name}</p>
       <h1 className="font-heading text-3xl font-bold text-steel">{product.name}</h1>
       {product.description && (
         <p className="mt-4 text-muted">{product.description}</p>
