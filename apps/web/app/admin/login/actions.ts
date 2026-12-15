@@ -2,6 +2,7 @@
 // Tout ce fichier s'exécute sur le serveur Next. Le navigateur n'appelle jamais l'API.
 
 import { redirect } from 'next/navigation';
+import { API_TIMEOUT_MESSAGE, API_WRITE_TIMEOUT_MS, isTimeoutError } from '@/lib/api-timeout';
 import { getClientIp } from '@/lib/client-ip';
 import { createSession } from '@/lib/session';
 
@@ -49,8 +50,13 @@ export async function login(_prevState: LoginState, formData: FormData): Promise
       headers: requestHeaders,
       body: JSON.stringify({ email, password }),
       cache: 'no-store',
+      signal: AbortSignal.timeout(API_WRITE_TIMEOUT_MS), // abandonne si l'API ne répond pas
     });
   } catch (error) {
+    if (isTimeoutError(error)) {
+      console.error('POST /auth/login : délai dépassé');
+      return { error: API_TIMEOUT_MESSAGE, email }; // aucun détail technique pour le visiteur
+    }
     console.error('Connexion impossible (API injoignable) :', error);
     return { error: 'Service momentanément indisponible. Réessayez plus tard.', email };
   }

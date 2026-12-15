@@ -2,6 +2,7 @@
 // Tout ce fichier s'exécute sur le serveur Next : le navigateur n'appelle jamais
 // l'API directement, et API_URL n'est jamais exposée au visiteur.
 
+import { API_TIMEOUT_MESSAGE, API_WRITE_TIMEOUT_MS, isTimeoutError } from '@/lib/api-timeout';
 import { getClientIp } from '@/lib/client-ip';
 import { HONEYPOT_FIELD } from '@/lib/honeypot';
 
@@ -100,8 +101,13 @@ export async function createQuoteRequest(
       headers: requestHeaders,
       body: JSON.stringify(body),
       cache: 'no-store',
+      signal: AbortSignal.timeout(API_WRITE_TIMEOUT_MS), // abandonne si l'API ne répond pas
     });
   } catch (error) {
+    if (isTimeoutError(error)) {
+      console.error('POST /quote-requests : délai dépassé');
+      return { status: 'error', messages: [API_TIMEOUT_MESSAGE], values };
+    }
     // L'API ne répond pas (arrêtée, réseau…)
     console.error('Envoi du devis impossible :', error);
     return {
