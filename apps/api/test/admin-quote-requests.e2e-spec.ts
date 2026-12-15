@@ -181,5 +181,55 @@ describe('/admin/quote-requests (e2e)', () => {
     it.each(['?status=HACKED', '?page=2'])('refuse un paramètre invalide (400) : %s', async (q) => {
       await http().get(`/admin/quote-requests/export${q}`).set(auth).expect(400);
     });
+
+    // SST-50 : une demande piégée par un visiteur, exportée de bout en bout
+    it('neutralise les formules et échappe guillemets et sauts de ligne (revue SST-50)', async () => {
+      prisma.quoteRequest.findMany.mockResolvedValue([
+        {
+          id: 1,
+          createdAt: new Date('2026-01-15T10:00:00Z'),
+          status: 'NEW',
+          name: '=HYPERLINK("http://pirate.example","Cliquez")',
+          company: '@SUM(A1:A9)',
+          email: '=cmd@pirate.example',
+          phone: '+33 6 12 34 56 78',
+          product: null,
+          message: 'Bonjour ; "devis"\n=1+1',
+          gdprConsent: true,
+        },
+      ]);
+
+      const res = await http()
+        .get('/admin/quote-requests/export')
+        .set(auth)
+        .buffer(true)
+        .parse((response, callback) => {
+          const chunks: Buffer[] = [];
+          response.on('data', (chunk: Buffer) => chunks.push(chunk));
+          response.on('end', () => callback(null, Buffer.concat(chunks)));
+        })
+        .expect(200);
+
+      const row = (res.body as Buffer).toString('utf-8').split('\r\n')[1];
+      expect(row).toBe(
+        [
+          '"1"',
+          '"2026-01-15 11:00"',
+          '"Nouveau"',
+          `"'=HYPERLINK(""http://pirate.example"",""Cliquez"")"`,
+          `"'@SUM(A1:A9)"`,
+          `"'=cmd@pirate.example"`,
+          '"+33 6 12 34 56 78"',
+          '""',
+          '"Bonjour ; ""devis""\n=1+1"',
+          '"Oui"',
+        ].join(';'),
+      );
+      // Seulement les colonnes utiles : ni productId, ni updatedAt, ni autre champ interne
+      const { select } = prisma.quoteRequest.findMany.mock.calls[0][0];
+      expect(Object.keys(select).sort()).toEqual(
+        ['company', 'createdAt', 'email', 'gdprConsent', 'id', 'message', 'name', 'phone', 'product', 'status'],
+      );
+    });
   });
 });
