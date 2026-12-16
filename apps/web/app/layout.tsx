@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, IBM_Plex_Sans } from "next/font/google";
+import { DemoBanner } from "@/components/demo-banner";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SITE_CONTACT } from "@/lib/site";
-import { DEFAULT_OPEN_GRAPH, SITE_URL } from "@/lib/seo";
+import { DEFAULT_OPEN_GRAPH, IS_DEMO, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 // Deux polices, chargées avec les seules graisses utilisées.
@@ -37,6 +38,8 @@ export const metadata: Metadata = {
     title: "SST – Steel Service Trading",
     description: DESCRIPTION,
   },
+  // Démo : aucune page dans Google. Hors démo, la clé n'existe pas du tout.
+  ...(IS_DEMO ? { robots: { index: false, follow: false } } : {}),
 };
 
 // Données structurées « Organization » (lues par Google). Seulement des
@@ -79,6 +82,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: organizationJsonLd }}
         />
+        {IS_DEMO && <DemoBanner />}
         <SiteHeader />
         {/* flex-1 : le contenu pousse le pied de page en bas sur les pages courtes.
             tabIndex -1 : la cible du lien d'évitement peut recevoir le focus. */}
