@@ -3,8 +3,8 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AppModule } from './app.module.js';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { setupApp } from './setup-app.js';
+import { setupDocs } from './setup-docs.js';
 import { UPLOADS_URL_PREFIX, getUploadDir } from './products/upload-dir.js';
 
 async function bootstrap() {
@@ -32,14 +32,7 @@ async function bootstrap() {
     },
   });
 
-  const config = new DocumentBuilder()
-  .setTitle('API SST')
-  .setDescription('Catalogue et demandes de devis')
-  .setVersion('1.0')
-  .addBearerAuth()
-  .build();
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document);
+  setupDocs(app); // Swagger sur /docs, fermé en production sauf ENABLE_DOCS=true
 
   await app.listen(process.env.PORT ?? 3001);
 }
