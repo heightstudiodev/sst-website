@@ -113,6 +113,8 @@ curl -I http://localhost:3100/
 `helmet()` dans `apps/api/src/main.ts` (SST-46) : CSP stricte par défaut,
 `nosniff`, `X-Frame-Options`, HSTS, `Cross-Origin-Resource-Policy: same-origin`, etc.
 
+Swagger (`/docs`, `/docs-json`, `/docs-yaml`) n'est pas monté quand `NODE_ENV=production`, sauf `ENABLE_DOCS=true` (SST-51, `apps/api/src/setup-docs.ts`) : la liste des routes n'est plus publique. Les routes admin restent protégées par leur guard, documentation ouverte ou non.
+
 ## Dépendances
 
 Contrôle : `npm audit --omit=dev` à la racine (dépendances de production des deux
