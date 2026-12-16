@@ -9,7 +9,7 @@ export function DemoBanner() {
       aria-label="Site de démonstration"
       className="bg-signal px-6 py-1.5 text-center text-sm font-medium text-steel-900"
     >
-      <p>Site de démonstration : données fictives, rien n&apos;est envoyé à SST</p>
+      <p>Site de démonstration : données fictives</p>
     </aside>
   );
 }

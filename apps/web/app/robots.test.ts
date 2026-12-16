@@ -20,7 +20,9 @@ describe('robots.txt', () => {
     });
   });
 
-  it('en démo : tout est interdit et aucun sitemap annoncé', async () => {
-    expect(await loadRobots('true')).toEqual({ rules: { userAgent: '*', disallow: '/' } });
+  it('en démo : exploration permise (pour lire le noindex) et aucun sitemap annoncé', async () => {
+    expect(await loadRobots('true')).toEqual({
+      rules: { userAgent: '*', allow: '/', disallow: '/admin' },
+    });
   });
 });

@@ -5,8 +5,9 @@ import { IS_DEMO, SITE_URL } from '@/lib/seo';
 // (Les pages admin ont aussi robots: noindex dans leurs métadonnées : double sécurité,
 // car robots.txt est une consigne de politesse, pas une protection.)
 export default function robots(): MetadataRoute.Robots {
-  // Site de démonstration : rien à explorer, et pas de sitemap à annoncer
-  if (IS_DEMO) return { rules: { userAgent: '*', disallow: '/' } };
+  // Site de démonstration : l'exploration reste permise, sinon Google ne pourrait pas
+  // lire le noindex des pages (app/layout.tsx). Seul le sitemap n'est plus annoncé.
+  if (IS_DEMO) return { rules: { userAgent: '*', allow: '/', disallow: '/admin' } };
 
   return {
     rules: { userAgent: '*', allow: '/', disallow: '/admin' },
