@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { unstable_rethrow } from 'next/navigation';
 import { getCategories } from '@/lib/categories';
-import { SITE_URL } from '@/lib/seo';
+import { IS_DEMO, SITE_URL } from '@/lib/seo';
 
 // Pages fixes du site public (l'admin n'y figure jamais)
 const STATIC_PATHS = ['/', '/catalogue', '/devis', '/contact', '/mentions-legales', '/confidentialite'];
@@ -10,6 +10,9 @@ const STATIC_PATHS = ['/', '/catalogue', '/devis', '/contact', '/mentions-legale
 // que ceux-là). getCategories() appelle connection() : le sitemap est calculé à
 // chaque visite, jamais pendant le build, et suit donc les ajouts de l'admin.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Site de démonstration : aucune page à proposer aux moteurs de recherche
+  if (IS_DEMO) return [];
+
   const entries: MetadataRoute.Sitemap = STATIC_PATHS.map((path) => ({
     url: `${SITE_URL}${path === '/' ? '' : path}`,
   }));
