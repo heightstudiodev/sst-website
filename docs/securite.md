@@ -115,6 +115,8 @@ curl -I http://localhost:3100/
 
 Swagger (`/docs`, `/docs-json`, `/docs-yaml`) n'est pas monté quand `NODE_ENV=production`, sauf `ENABLE_DOCS=true` (SST-51, `apps/api/src/setup-docs.ts`) : la liste des routes n'est plus publique. Les routes admin restent protégées par leur guard, documentation ouverte ou non.
 
+Site de démo (`NEXT_PUBLIC_DEMO=true`, SST-51) : les pages sont en `noindex`, et `robots.txt` laisse l'exploration ouverte (sauf `/admin`) pour que les moteurs puissent lire ce `noindex`. C'est une consigne aux moteurs de recherche, pas une protection d'accès.
+
 ## Dépendances
 
 Contrôle : `npm audit --omit=dev` à la racine (dépendances de production des deux
